@@ -69,13 +69,13 @@ function quotes(list) {
   }
   const stocks = list.filter(i => i.market !== "crypto")
   if (stocks.length) {
-    // v_usAAPL="200~苹果~AAPL.OQ~354.07~…"; field 1 name, 3 price, 32 change %.
+    // v_usAAPL="200~苹果~AAPL.OQ~354.07~…"; field 1 name, 2 code with its exchange, 3 price, 32 change %.
     const text = fetch("https://qt.gtimg.cn/q=" + stocks.map(i => i.market + i.code).join(","), true)
     for (const line of text.split(";")) {
       const m = line.trim().match(/^v_(us|hk)([^=]+)="(.*)"$/)
       if (!m) continue
       const f = m[3].split("~")
-      if (f.length > 32 && +f[3] > 0) out[m[1] + ":" + m[2]] = { price: +f[3], change: +f[32], name: f[1] }
+      if (f.length > 32 && +f[3] > 0) out[m[1] + ":" + m[2]] = { price: +f[3], change: +f[32], name: f[1], exchangeCode: f[2] }
     }
   }
   return out
@@ -95,9 +95,10 @@ const COIN_NAMES = { BTC: ["Bitcoin", "比特币"], ETH: ["Ethereum", "以太坊
   TON: ["Toncoin", "Toncoin"], SUI: ["Sui", "Sui"], PEPE: ["Pepe", "Pepe"] }
 const coinName = code => { const n = COIN_NAMES[short(code)]; return n ? n[zh ? 1 : 0] : "" }
 
-// Recent prices for the sparkline: 24 hourly closes (Binance) or a month of daily closes (Yahoo).
+// Recent prices for the sparkline: 24 hourly closes (Binance) or 30 daily closes (Tencent). `price` is
+// the stock's quote, whose exchangeCode Tencent needs for US history (AAPL.OQ, not AAPL).
 // Cached for 10 minutes so the 15-second refresh doesn't refetch them.
-function history(item, cache) {
+function history(item, price, cache) {
   const key = item.market + ":" + item.code
   const hit = cache[key]
   if (hit && Date.now() - hit.at < 600000) return hit.values
@@ -105,10 +106,11 @@ function history(item, cache) {
   try {
     if (item.market === "crypto") {
       values = JSON.parse(fetch("https://api.binance.com/api/v3/klines?symbol=" + item.code + "&interval=1h&limit=24")).map(k => +k[4])
-    } else {
-      const symbol = item.market === "us" ? item.code : yahooHK(item.code)
-      const chart = JSON.parse(sh("/usr/bin/curl -s -m 8 -A Mozilla/5.0 " + q("https://query1.finance.yahoo.com/v8/finance/chart/" + symbol + "?interval=1d&range=1mo")))
-      values = chart.chart.result[0].indicators.quote[0].close.filter(v => v != null)
+    } else if (price && price.exchangeCode) {
+      // Rows are [date, open, close, high, low, volume].
+      const reply = JSON.parse(fetch("https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=" + item.market + price.exchangeCode + ",day,,,30,qfq"))
+      const series = Object.values(reply.data)[0]
+      values = (series.qfqday || series.day || []).map(row => +row[2])
     }
   } catch (e) {}
   if (values.length >= 2) cache[key] = { at: Date.now(), values }
@@ -176,7 +178,7 @@ function run() {
 
   // Page: a card per symbol with its market, name, price, change and a sparkline.
   const cards = quotesList.map(({ item, price, name, color }) => {
-    const values = history(item, historyCache)
+    const values = history(item, price, historyCache)
     const children = [
       { type: "hstack", children: [
         { type: "badge", text: badge[item.market], color: "secondary" },
