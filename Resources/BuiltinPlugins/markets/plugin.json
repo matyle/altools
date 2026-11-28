@@ -29,10 +29,11 @@
       "title": "Beside the notch",
       "type": "choice",
       "options": [
+        "Rotate through watchlist",
         "First symbol",
         "Off"
       ],
-      "default": "First symbol"
+      "default": "Rotate through watchlist"
     },
     {
       "key": "menubar",

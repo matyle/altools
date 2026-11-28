@@ -150,8 +150,8 @@ private func keyboard(_ percent: Int, charging: Bool = false) -> [BatteryDevice]
 
   @Test func aLowDeviceAlertsAndShowsBesideTheNotch() throws {
     let output = try run([headphones, lowKeyboard])
-    #expect(output.ears?.symbol == "keyboard")
-    #expect(output.ears?.text == "10%")
+    #expect(output.ears?.first?.symbol == "keyboard")
+    #expect(output.ears?.first?.text == "10%")
     #expect(output.alerts.map(\.title) == ["Desk Keyboard is low on battery"])
     #expect(output.alerts.first?.body == "10% left — charge it soon.")
     #expect(output.menubar == nil)
@@ -160,7 +160,7 @@ private func keyboard(_ percent: Int, charging: Bool = false) -> [BatteryDevice]
   @Test func theEarsFollowTheSetting() throws {
     let healthy = BatteryReading(name: "Desk Keyboard", category: "Keyboard", percent: 60)
     #expect(try run([healthy]).ears == nil)
-    #expect(try run([healthy], settings: BatterySettings(ears: .always)).ears?.text == "60%")
+    #expect(try run([healthy], settings: BatterySettings(ears: .always)).ears?.first?.text == "60%")
     #expect(try run([lowKeyboard], settings: BatterySettings(ears: .off)).ears == nil)
   }
 

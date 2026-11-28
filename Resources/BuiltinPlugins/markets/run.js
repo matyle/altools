@@ -204,19 +204,24 @@ function run() {
       { size: 10, color: "orange" }))
   }
 
-  const first = quotesList.find(q => q.price)
-  const earsOn = (getenv("ALTOOLS_SETTING_EARS") || "First symbol") !== "Off"
+  const priced = quotesList.filter(q => q.price)
+  const first = priced[0]
   // Ears like the old ticker: the coin on the left (₿ for Bitcoin), price over change on the right.
-  const ears = earsOn && first ? {
+  const earsFor = quote => ({
     width: 62,
-    left: short(first.item.code) === "BTC"
+    left: short(quote.item.code) === "BTC"
       ? { type: "symbol", name: "bitcoinsign.circle.fill", size: 14, color: "orange" }
-      : text(first.item.market === "crypto" ? short(first.item.code) : first.item.code, { size: 11, weight: "bold", color: "orange", lines: 1 }),
+      : text(quote.item.market === "crypto" ? short(quote.item.code) : quote.item.code, { size: 11, weight: "bold", color: "orange", lines: 1 }),
     right: { type: "vstack", align: "trailing", spacing: 0, children: [
-      text(fmt(first.price.price), { size: 11, weight: "semibold", mono: true, lines: 1 }),
-      text(pct(first.price.change), { size: 9, weight: "semibold", mono: true, color: first.color }),
+      text(fmt(quote.price.price), { size: 11, weight: "semibold", mono: true, lines: 1 }),
+      text(pct(quote.price.change), { size: 9, weight: "semibold", mono: true, color: quote.color }),
     ] },
-  } : undefined
+  })
+  // A list takes turns beside the notch with other plugins' entries.
+  const earsSetting = getenv("ALTOOLS_SETTING_EARS") || "Rotate through watchlist"
+  const ears = earsSetting === "Off" ? undefined
+    : earsSetting === "First symbol" ? (first ? earsFor(first) : undefined)
+    : priced.map(earsFor)
   const menubarOn = (getenv("ALTOOLS_SETTING_MENUBAR") || "Off") !== "Off"
   return JSON.stringify({
     menubar: menubarOn && first ? { symbol: short(first.item.code) === "BTC" ? "bitcoinsign.circle" : "chart.line.uptrend.xyaxis",

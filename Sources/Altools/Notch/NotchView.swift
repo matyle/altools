@@ -74,7 +74,7 @@ struct NotchView: View {
     .environment(\.colorScheme, .dark)
   }
 
-  /// Identity per kind of activity, so switching kinds cross-fades instead of morphing text.
+  /// Identity per kind of activity (and per plugin ears entry), so a switch cross-fades instead of morphing text.
   private func activityKey(_ activity: NotchModel.Activity) -> String {
     switch activity {
     case .flash(let flash):
@@ -84,7 +84,7 @@ struct NotchView: View {
     case .sensors: "sensors"
     case .ai: "ai"
     case .music: "music"
-    case .plugin(let id, _): "plugin-\(id)"
+    case .plugin(let id, let turn, _): "plugin-\(id)-\(turn)"
     }
   }
 }
@@ -156,7 +156,7 @@ private struct Ears: View {
     case .ai:
       Image(systemName: "sparkles").foregroundStyle(.purple)
         .symbolEffect(.pulse, options: .repeating)
-    case .plugin(let id, let ears):
+    case .plugin(let id, _, let ears):
       let plugin = PluginHost.shared.plugins.first { $0.id == id }
       if let left = ears.left {
         PluginNodeView(node: left, pluginID: id, folder: plugin?.folder, accent: Color(pluginHex: plugin?.manifest?.tint) ?? .orange)
@@ -210,7 +210,7 @@ private struct Ears: View {
       }
     case .ai:
       ProgressView().controlSize(.mini).tint(.white)
-    case .plugin(let id, let ears):
+    case .plugin(let id, _, let ears):
       if let right = ears.right {
         let plugin = PluginHost.shared.plugins.first { $0.id == id }
         PluginNodeView(node: right, pluginID: id, folder: plugin?.folder, accent: Color(pluginHex: plugin?.manifest?.tint) ?? .orange)

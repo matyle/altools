@@ -52,8 +52,9 @@ final class NotchModel: ObservableObject {
     case sensors(SystemSignals.Sensors)
     case ai
     case music
-    /// A plugin's ears output; below music.
-    case plugin(id: String, ears: PluginOutput.Ears)
+    /// A plugin's ears entry; below music. `turn` is its place among the entries taking turns, so each
+    /// entry cross-fades in (NotchView.activityKey).
+    case plugin(id: String, turn: Int, ears: PluginOutput.Ears)
 
     /// Width of each ear beside the notch.
     var earWidth: CGFloat {
@@ -71,7 +72,7 @@ final class NotchModel: ObservableObject {
       case .sensors(let s): s.microphoneApp != nil ? 80 : 36
       case .ai: 36
       case .music: 36
-      case .plugin(_, let ears): CGFloat(ears.sideWidth)
+      case .plugin(_, _, let ears): CGFloat(ears.sideWidth)
       }
     }
   }
@@ -124,6 +125,15 @@ final class NotchModel: ObservableObject {
 
   private var flashWork: DispatchWorkItem?
 
+  /// Counts the turns plugin ears entries have had beside the notch; NotchController advances it.
+  @Published var earsTurn = 0
+
+  /// Every plugin ears entry asking for the space beside the notch, plugin by plugin; they take turns.
+  var pluginEars: [(id: String, ears: PluginOutput.Ears)] {
+    guard AppSettings.shared.pluginsEnabled else { return [] }
+    return plugins.plugins.filter { $0.shows(.ears) }.flatMap { plugin in (plugin.output?.ears ?? []).map { (id: plugin.id, ears: $0) } }
+  }
+
   var activity: Activity? {
     let on = AppSettings.shared.isOn
     if let flash { return .flash(flash) }
@@ -132,11 +142,10 @@ final class NotchModel: ObservableObject {
     if on("notch.sensors"), signals.sensors.active { return .sensors(signals.sensors) }
     if center.aiRunning > 0 { return .ai }
     if on("notch.nowplaying"), nowPlaying.track?.isPlaying == true { return .music }
-    if AppSettings.shared.pluginsEnabled, let plugin = plugins.plugins.first(where: { $0.shows(.ears) && $0.output?.ears != nil }),
-       let ears = plugin.output?.ears {
-      return .plugin(id: plugin.id, ears: ears)
-    }
-    return nil
+    let entries = pluginEars
+    guard !entries.isEmpty else { return nil }
+    let turn = earsTurn % entries.count
+    return .plugin(id: entries[turn].id, turn: turn, ears: entries[turn].ears)
   }
 
   /// Tabs whose capability is on; Home always shows.
@@ -217,6 +226,9 @@ final class NotchController {
   private let notifications = NotificationWatcher()
   private var cardWork: DispatchWorkItem?
   private var meetingTimer: Timer?
+  private var earsTimer: Timer?
+  /// Seconds each plugin ears entry stays beside the notch when several take turns.
+  static let earsTurnSeconds: TimeInterval = 5
   /// Meetings already announced, as "id|stage", so each reminder shows once.
   private var announcedMeetings: Set<String> = []
 
@@ -287,6 +299,7 @@ final class NotchController {
     model.requestExpand = { [weak self] in self?.expand(tab: .home) }
     if AppSettings.shared.notchNotifications { notifications.start() }
     meetingTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in self?.checkMeetings() }
+    earsTimer = Timer.scheduledTimer(withTimeInterval: Self.earsTurnSeconds, repeats: true) { [weak self] _ in self?.advanceEars() }
 
     let events: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDragged]
     if let global = NSEvent.addGlobalMonitorForEvents(matching: events, handler: { [weak self] _ in self?.trackMouse() }) {
@@ -356,6 +369,7 @@ final class NotchController {
     spacer.stop()
     notifications.stop()
     meetingTimer?.invalidate()
+    earsTimer?.invalidate()
     model.notes.flush()
     model.center.notchActive = false
     window?.orderOut(nil)
@@ -459,6 +473,13 @@ final class NotchController {
     model.inbox.insert(banner, at: 0)
     if model.inbox.count > 30 { model.inbox.removeLast() }
     showCard(.notification(banner), for: 6)
+  }
+
+  /// Gives the next plugin ears entry its turn, while plugin ears are what the collapsed island shows
+  /// and more than one wants the space.
+  private func advanceEars() {
+    guard !model.expanded, model.card == nil, case .plugin? = model.activity, model.pluginEars.count > 1 else { return }
+    withAnimation(.spring(response: 0.4, dampingFraction: 0.82)) { model.earsTurn += 1 }
   }
 
   /// Reminds once a minute before a meeting and once when it starts.

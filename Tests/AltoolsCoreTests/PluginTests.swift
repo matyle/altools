@@ -77,8 +77,8 @@ import Testing
      "alerts": [{"id": "a1", "title": "Due now", "action": {"copy": "hi"}}],
      "next": 60}
     """)
-    #expect(o.ears == PluginOutput.Ears(symbol: "checklist", text: "3", tint: nil))
-    #expect(o.ears?.sideWidth == 44)
+    #expect(o.ears == [PluginOutput.Ears(symbol: "checklist", text: "3", tint: nil)])
+    #expect(o.ears?.first?.sideWidth == 44)
     #expect(o.home?.rows.first?.action == .open(URL(string: "https://example.com")!))
     #expect(o.tab?.sections.count == 2)
     #expect(o.tab?.sections.first?.title == nil)
@@ -97,7 +97,17 @@ import Testing
 
   @Test func takesTheLastJSONLineAfterLogging() throws {
     let o = try output("fetching…\nwarning: slow\n{\"ears\": {\"text\": \"ok\"}}\n")
-    #expect(o.ears?.text == "ok")
+    #expect(o.ears?.first?.text == "ok")
+  }
+
+  @Test func earsTakeAListToShowInTurn() throws {
+    let o = try output(#"{"ears": [{"text": "BTC 60794"}, {"symbol": "no text"}, 7, {"text": "ETH 3120"}]}"#)
+    #expect(o.ears?.map(\.text) == ["BTC 60794", "ETH 3120"])
+    let many = "[" + Array(repeating: #"{"text": "x"}"#, count: 30).joined(separator: ",") + "]"
+    #expect(try output(#"{"ears": "# + many + "}").ears?.count == PluginOutput.maximumEars)
+    // An empty list asks for nothing beside the notch; leaving ears out says nothing about it.
+    #expect(try output(#"{"ears": []}"#).ears == [])
+    #expect(try output(#"{"next": 60}"#).ears == nil)
   }
 
   @Test func clampsNext() throws {
@@ -173,12 +183,12 @@ import Testing
 
   @Test func earsTakeViewsAndAWidth() throws {
     let o = try PluginOutput.decode(Data(#"{"ears": {"left": {"type": "symbol", "name": "bitcoinsign.circle.fill"}, "right": {"type": "text", "text": "60794"}, "width": 999}}"#.utf8))
-    #expect(o.ears?.left == .symbol("bitcoinsign.circle.fill", size: nil, color: nil, style: .init()))
-    #expect(o.ears?.text == nil)
-    #expect(o.ears?.sideWidth == 140)
-    #expect(try PluginOutput.decode(Data(#"{"ears": {"right": {"type": "divider"}}}"#.utf8)).ears?.sideWidth == 64)
+    #expect(o.ears?.first?.left == .symbol("bitcoinsign.circle.fill", size: nil, color: nil, style: .init()))
+    #expect(o.ears?.first?.text == nil)
+    #expect(o.ears?.first?.sideWidth == 140)
+    #expect(try PluginOutput.decode(Data(#"{"ears": {"right": {"type": "divider"}}}"#.utf8)).ears?.first?.sideWidth == 64)
     let long = try PluginOutput.decode(Data(#"{"ears": {"text": "BTC 60794"}}"#.utf8))
-    #expect(long.ears!.sideWidth > 64)
+    #expect(long.ears![0].sideWidth > 64)
   }
 
   @Test func outputCarriesViews() throws {

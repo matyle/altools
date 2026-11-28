@@ -45,7 +45,7 @@ enum DebugPluginShareTest {
 
     DispatchQueue.main.asyncAfter(deadline: .now() + 60) {
       let markets = host.plugins.first { $0.id == "markets" }
-      print("BUILTIN markets builtin=\(markets?.builtin ?? false) enabled=\(markets?.enabled ?? false) error=\(markets?.error ?? "-") ears=\(markets?.output?.ears?.text ?? "-") rows=\(markets?.output?.tab?.sections.flatMap(\.rows).map(\.title) ?? [])")
+      print("BUILTIN markets builtin=\(markets?.builtin ?? false) enabled=\(markets?.enabled ?? false) error=\(markets?.error ?? "-") ears=\(markets?.output?.ears?.first?.text ?? "-") rows=\(markets?.output?.tab?.sections.flatMap(\.rows).map(\.title) ?? [])")
       let tools = PluginHost.folder.appendingPathComponent("text-tools")
       print("GITHUB installed=\(fm.fileExists(atPath: tools.appendingPathComponent("plugin.json").path)) enabled=\(host.plugins.first { $0.id == "text-tools" }?.enabled ?? false)")
       print("STORE listings=\(store.listings.map { "\($0.manifest.name)\($0.featured ? "*" : "")" }) problem=\(store.problem ?? "-")")

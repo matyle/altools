@@ -3,7 +3,13 @@ import Foundation
 /// What a plugin run prints on stdout. Every part is optional; parts for slots the
 /// manifest doesn't list are ignored by the host. See PLUGINS.md.
 public struct PluginOutput: Equatable, Sendable {
-  public var ears: Ears?
+  /// Most entries a plugin's `ears` list keeps.
+  public static let maximumEars = 10
+
+  /// What to show beside the notch: one entry, or several that take turns with other plugins' entries.
+  /// Nil when the output doesn't mention `ears` (a stream line then keeps what is shown); empty when it
+  /// asked for nothing.
+  public var ears: [Ears]?
   public var home: Card?
   public var tab: Page?
   public var alerts: [Alert]
@@ -16,7 +22,7 @@ public struct PluginOutput: Equatable, Sendable {
   /// Launcher rows answering a search.
   public var results: [Row]
 
-  public init(ears: Ears? = nil, home: Card? = nil, tab: Page? = nil, alerts: [Alert] = [], next: TimeInterval? = nil,
+  public init(ears: [Ears]? = nil, home: Card? = nil, tab: Page? = nil, alerts: [Alert] = [], next: TimeInterval? = nil,
               menubar: MenuBarItem? = nil, result: Result? = nil, results: [Row] = []) {
     self.ears = ears
     self.home = home
@@ -168,7 +174,7 @@ public struct PluginOutput: Equatable, Sendable {
       throw PluginOutputError.notJSONObject(String(candidate.prefix(200)))
     }
     return PluginOutput(
-      ears: (object["ears"] as? [String: Any]).flatMap(ears),
+      ears: earsList(object["ears"]),
       home: (object["home"] as? [String: Any]).map(card),
       tab: (object["tab"] as? [String: Any]).map(page),
       alerts: (object["alerts"] as? [[String: Any]] ?? []).compactMap(alert),
@@ -177,6 +183,16 @@ public struct PluginOutput: Equatable, Sendable {
       result: result(object["result"]),
       results: rows(object["results"])
     )
+  }
+
+  /// An object is one entry (dropped when malformed, as if absent); a list keeps its well-formed
+  /// entries, up to `maximumEars`.
+  private static func earsList(_ value: Any?) -> [Ears]? {
+    switch value {
+    case let one as [String: Any]: ears(one).map { [$0] }
+    case let many as [Any]: Array(many.compactMap { ($0 as? [String: Any]).flatMap(ears) }.prefix(maximumEars))
+    default: nil
+    }
   }
 
   private static func ears(_ o: [String: Any]) -> Ears? {

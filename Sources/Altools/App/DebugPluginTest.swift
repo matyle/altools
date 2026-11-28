@@ -61,7 +61,7 @@ enum DebugPluginTest {
     DispatchQueue.main.asyncAfter(deadline: .now() + 8) {
       for plugin in host.plugins where added.contains(where: { $0.lastPathComponent == plugin.id }) {
         let o = plugin.output
-        print("PLUGIN \(plugin.id): error=\(plugin.error ?? "-") ears=\(o?.ears?.text ?? "-") home=\(o?.home?.rows.map(\.title) ?? []) tabSections=\(o?.tab?.sections.count ?? 0)")
+        print("PLUGIN \(plugin.id): error=\(plugin.error ?? "-") ears=\(o?.ears?.first?.text ?? "-") home=\(o?.home?.rows.map(\.title) ?? []) tabSections=\(o?.tab?.sections.count ?? 0)")
       }
       print("ALERTS \(alerts)")
       host.setValue("First symbol", of: host.plugins.first { $0.id == "markets" }!.manifest!.settings.first { $0.key == "menubar" }!, for: "markets")
@@ -85,7 +85,7 @@ enum DebugPluginTest {
     }
     DispatchQueue.main.asyncAfter(deadline: .now() + 11) {
       let stream = host.plugins.first { $0.id == "test-stream" }
-      print("STREAM ears=\(stream?.output?.ears?.text ?? "-") running=\(stream?.running ?? false)")
+      print("STREAM ears=\(stream?.output?.ears?.first?.text ?? "-") running=\(stream?.running ?? false)")
       print("TRIGGER home title=\(host.plugins.first { $0.id == "test-trigger" }?.output?.home?.title ?? "-")")
       let model = NotchModel()
       print("TABS \(model.pluginTabs.map(\.id))")
