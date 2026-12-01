@@ -9,8 +9,9 @@ A native macOS menu-bar toolkit: a launcher with clipboard history and AI, actio
 ## Features
 
 ### Notch island
-Hover the notch (or press ⌥N) for a panel with now playing, your next meeting and to-dos, a market watchlist and quick actions. While it is closed, the "ears" beside the notch show what is happening now: playback, a meeting countdown, volume, charging, camera and microphone use, finished downloads.
+Hover the notch (or click it, if you set it to open on click) or press ⌥N for a panel with now playing, your next meeting and to-dos, a market watchlist and quick actions. While it is closed, the "ears" beside the notch show what is happening now: playback, a meeting countdown, volume, charging, camera and microphone use, finished downloads, and plugins' status such as prices.
 
+- **Switch what it shows:** when several things are live, say music and Markets, scroll on the closed notch (mouse wheel or two-finger swipe) to step through them. Dots under the notch show where you are, and your choice stays while it's live; a meeting about to start or low battery still comes forward. Set the notch to open on click (Settings › Notch) so the pointer can rest on it.
 - **Tabs:** Home, Media, To-do (Reminders), Notes (Markdown files), Shelf (drop files), AI usage, and one for each plugin with a page.
 - **Meeting reminders:** a minute before a calendar meeting, a card drops with a countdown and a **Join** button that opens Zoom, Teams or Tencent Meeting in its app (Google Meet in the browser); the ears count down until it starts.
 - **Agent alerts:** when an agent in a [tuios](https://tuios.dev/) pane needs approval, has a question, errors or finishes, a card drops from the notch; click it to jump to that pane.
@@ -27,15 +28,16 @@ Add your own features with a folder holding `plugin.json` and a script in any la
 
 | Where | What a plugin can add |
 |---|---|
-| Notch | Short status beside the notch, a Home card, its own tab, alert cards |
+| Notch | Short status beside the notch (entries take turns), a Home card, its own tab, alert cards |
 | Menu bar | Its own item, with a panel showing the plugin's page |
 | Launcher | Commands (each can have a global hotkey) and a search keyword, such as `mk` or `b64` |
 | Selected text | Actions in the selection bar, whose result can replace the selection |
 
 - **Your own layout:** plugins describe their UI as a tree of stacks, grids, cards, text, symbols, badges, progress bars and sparklines, drawn natively like a widget. Or no UI at all: a plugin can stay running and pop a card only when something happens.
+- **Settings:** a plugin declares the fields it needs: text, secrets (kept in the Keychain), switches, choices, or a list filled from a search box with the plugin's own suggestions, like the Markets watchlist.
 - **Share:** export a plugin as an `.altoolsplugin` file, import one, or install from a GitHub folder. Settings › Plugins › **Plugin store** lists featured plugins and any repository tagged `altools-plugin`.
 - **Write one with AI:** describe what you want in Settings › Plugins and Claude Code writes it, reading the same guide.
-- **Built in:** Markets, with crypto, US and Hong Kong stocks added by name or code, sparklines, a launcher search (`mk 腾讯`) and an optional menu-bar ticker. Battery, with the levels of AirPods, keyboards, mice and other accessories and an alert each time one runs low.
+- **Built in:** Markets, with crypto, US and Hong Kong stocks picked from a search box (by name, ticker, code or Chinese name) and taking turns beside the notch, sparklines, a launcher search (`mk 腾讯`) and an optional menu-bar ticker. Battery, with the levels of AirPods, keyboards, mice and other accessories and an alert each time one runs low.
 - **Examples:** [text tools](examples/plugins/text-tools), [site monitor](examples/plugins/site-monitor) and [more](examples/plugins).
 
 ![Markets plugin](docs/screenshots/notch-markets.png)
@@ -116,5 +118,5 @@ ALTOOLS_RENDER_DIR=/tmp/altools-render "$(swift build -c debug --show-bin-path)/
 - AI requests go through the Claude Code or Codex CLI you already have, with its own sign-in.
 - Clipboard history stays local and skips items password managers mark as secret.
 - Notification text is read to show the card and is never stored or sent.
-- Network requests: the Markets plugin's prices (Binance for crypto, Tencent's public quote service and Yahoo Finance for stocks), and Claude Code's usage endpoint when you connect AI usage.
+- Network requests: the Markets plugin's prices (Binance for crypto, Tencent's public quote and search service for stocks), and Claude Code's usage endpoint when you connect AI usage.
 - Plugins run on your Mac with your permissions and make only the requests their scripts make; install ones you trust. Secret plugin settings are kept in the Keychain.

@@ -44,13 +44,7 @@ enum DebugRender {
     let launcherSize = LauncherLayout.size
     func notch(_ tab: NotchModel.Tab?, _ setup: @escaping (NotchModel) -> Void = { _ in }) -> () -> AnyView {
       {
-        let model = NotchModel()
-        model.hasNotch = true
-        model.notchSize = CGSize(width: 190, height: 32)
-        model.nowPlaying.loadDemo(.init(bundleID: "com.apple.Music", title: "Midnight City", artist: "M83", album: "Hurry Up, We're Dreaming",
-                                        isPlaying: true, position: 98, duration: 243))
-        model.reminders.loadDemo()
-        model.usage.loadDemo()
+        let model = demoNotchModel()
         if let tab { model.tab = tab; model.expanded = true }
         setup(model)
         return AnyView(NotchView(model: model, actions: NotchActions()))
@@ -159,6 +153,18 @@ enum DebugRender {
       Mark(tool: .text, color: .red, lineWidth: 3, points: [CGPoint(x: 0.62, y: 0.78)], text: "Fix this padding"),
     ]
     return AnyView(AnnotationView(model: model, onCopy: {}, onSave: {}, onPin: {}, onOCR: {}, onClose: {}))
+  }
+
+  /// A notch with demo playback, calendar, to-dos and AI usage loaded.
+  static func demoNotchModel() -> NotchModel {
+    let model = NotchModel()
+    model.hasNotch = true
+    model.notchSize = CGSize(width: 190, height: 32)
+    model.nowPlaying.loadDemo(.init(bundleID: "com.apple.Music", title: "Midnight City", artist: "M83", album: "Hurry Up, We're Dreaming",
+                                    isPlaying: true, position: 98, duration: 243))
+    model.reminders.loadDemo()
+    model.usage.loadDemo()
+    return model
   }
 
   static func render(_ makeView: () -> AnyView, size: CGSize, to url: URL) {

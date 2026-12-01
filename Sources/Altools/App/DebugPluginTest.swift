@@ -105,6 +105,14 @@ enum DebugPluginTest {
       }
       let scenes: [(String, CGSize, () -> AnyView)] = [
         ("plugin-home", CGSize(width: 760, height: 320), notch { $0.tab = .home; $0.expanded = true }),
+        // Home out of the box, demo playback and calendar beside the live Markets card (the README's first shot).
+        ("plugin-home-default", CGSize(width: 760, height: 320), {
+          settings.homeSlotList = HomeSlot.defaults
+          let model = DebugRender.demoNotchModel()
+          model.tab = .home
+          model.expanded = true
+          return AnyView(NotchView(model: model, actions: NotchActions()))
+        }),
         ("plugin-tab", CGSize(width: 760, height: 320), notch { $0.pluginTab = "markets"; $0.tab = .plugins; $0.expanded = true }),
         ("plugin-tab-hello", CGSize(width: 760, height: 320), notch { $0.pluginTab = "hello"; $0.tab = .plugins; $0.expanded = true }),
         ("plugin-alert", CGSize(width: 680, height: 140), notch {
