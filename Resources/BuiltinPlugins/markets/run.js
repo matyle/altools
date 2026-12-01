@@ -69,13 +69,14 @@ function quotes(list) {
   }
   const stocks = list.filter(i => i.market !== "crypto")
   if (stocks.length) {
-    // v_usAAPL="200~苹果~AAPL.OQ~354.07~…"; field 1 name, 2 code with its exchange, 3 price, 32 change %.
+    // v_usAAPL="200~苹果~AAPL.OQ~354.07~…"; field 1 Chinese name, 2 code with its exchange, 3 price,
+    // 32 change %, 46 English name.
     const text = fetch("https://qt.gtimg.cn/q=" + stocks.map(i => i.market + i.code).join(","), true)
     for (const line of text.split(";")) {
       const m = line.trim().match(/^v_(us|hk)([^=]+)="(.*)"$/)
       if (!m) continue
       const f = m[3].split("~")
-      if (f.length > 32 && +f[3] > 0) out[m[1] + ":" + m[2]] = { price: +f[3], change: +f[32], name: f[1], exchangeCode: f[2] }
+      if (f.length > 32 && +f[3] > 0) out[m[1] + ":" + m[2]] = { price: +f[3], change: +f[32], name: f[1], nameEn: f[46] || "", exchangeCode: f[2] }
     }
   }
   return out
@@ -94,6 +95,19 @@ const COIN_NAMES = { BTC: ["Bitcoin", "比特币"], ETH: ["Ethereum", "以太坊
   DOT: ["Polkadot", "波卡"], LINK: ["Chainlink", "Chainlink"], AVAX: ["Avalanche", "雪崩"], SHIB: ["Shiba Inu", "柴犬币"],
   TON: ["Toncoin", "Toncoin"], SUI: ["Sui", "Sui"], PEPE: ["Pepe", "Pepe"] }
 const coinName = code => { const n = COIN_NAMES[short(code)]; return n ? n[zh ? 1 : 0] : "" }
+const stockName = p => (zh ? p.name : p.nameEn) || p.name
+// "XIAOMI-W" → "XIAOMI", "HSBC HOLDINGS" → "HSBC", "腾讯控股" → "腾讯": without the share-class tag or company-form word.
+const CORPORATE = /(\s+(holdings?|group|company|co|corp|corporation|inc|ltd|limited)\.?|控股|集团|股份)$/i
+function shortName(name) {
+  let s = name.replace(/-[A-Z]{1,3}$/, "").trim()
+  for (;;) {
+    const next = s.replace(CORPORATE, "").trim()
+    if (next === s || next.length < 2) return s
+    s = next
+  }
+}
+// What the ears, Home and menu bar call a symbol: BTC, AAPL, or a Hong Kong stock's short name (its code is only digits).
+const label = q => q.item.market === "hk" && q.price ? shortName(stockName(q.price)) || q.item.code : short(q.item.code)
 
 // Recent prices for the sparkline: 24 hourly closes (Binance) or 30 daily closes (Tencent). `price` is
 // the stock's quote, whose exchangeCode Tencent needs for US history (AAPL.OQ, not AAPL).
@@ -129,7 +143,7 @@ function search() {
   writeJSON(cachePath, cache)
   if (!item) return JSON.stringify({ results: [] })
   const p = quotes([item])[item.market + ":" + item.code]
-  const name = item.market === "crypto" ? coinName(item.code) : (p && p.name) || item.name
+  const name = item.market === "crypto" ? coinName(item.code) : (p && stockName(p)) || item.name
   return JSON.stringify({ results: [{
     title: short(item.code) + (p ? "  " + fmt(p.price) : ""),
     subtitle: [name, badge[item.market], p ? pct(p.change) : (zh ? "暂无报价" : "no quote")].filter(Boolean).join(" · "),
@@ -160,18 +174,18 @@ function run() {
   const prices = quotes(list)
   const quotesList = list.map(i => {
     const p = prices[i.market + ":" + i.code]
-    const name = i.market === "crypto" ? coinName(i.code) : (p && p.name ? p.name : i.name)
+    const name = i.market === "crypto" ? coinName(i.code) : (p && stockName(p)) || i.name
     return { item: i, price: p, name, color: p ? (p.change >= 0 ? "green" : "red") : "tertiary" }
   })
 
-  // Home: code on the left, price over the coloured change on the right.
-  const homeRows = quotesList.slice(0, 4).map(({ item, price, color }) => ({
-    type: "hstack", action: { open: pageURL(item) }, children: [
-      text(short(item.code), { size: 11, weight: "semibold", lines: 1 }),
+  // Home: the symbol on the left, price over the coloured change on the right.
+  const homeRows = quotesList.slice(0, 4).map(q => ({
+    type: "hstack", action: { open: pageURL(q.item) }, children: [
+      text(label(q), { size: 11, weight: "semibold", lines: 1 }),
       { type: "spacer" },
       { type: "vstack", align: "trailing", spacing: 0, children: [
-        text(price ? fmt(price.price) : "—", { size: 11, weight: "medium", mono: true }),
-        text(price ? pct(price.change) : "", { size: 9, weight: "semibold", color, mono: true }),
+        text(q.price ? fmt(q.price.price) : "—", { size: 11, weight: "medium", mono: true }),
+        text(q.price ? pct(q.price.change) : "", { size: 9, weight: "semibold", color: q.color, mono: true }),
       ] },
     ],
   }))
@@ -211,7 +225,7 @@ function run() {
     width: 62,
     left: short(quote.item.code) === "BTC"
       ? { type: "symbol", name: "bitcoinsign.circle.fill", size: 14, color: "orange" }
-      : text(quote.item.market === "crypto" ? short(quote.item.code) : quote.item.code, { size: 11, weight: "bold", color: "orange", lines: 1 }),
+      : text(label(quote), { size: 11, weight: "bold", color: "orange", lines: 1 }),
     right: { type: "vstack", align: "trailing", spacing: 0, children: [
       text(fmt(quote.price.price), { size: 11, weight: "semibold", mono: true, lines: 1 }),
       text(pct(quote.price.change), { size: 9, weight: "semibold", mono: true, color: quote.color }),
@@ -225,7 +239,7 @@ function run() {
   const menubarOn = (getenv("ALTOOLS_SETTING_MENUBAR") || "Off") !== "Off"
   return JSON.stringify({
     menubar: menubarOn && first ? { symbol: short(first.item.code) === "BTC" ? "bitcoinsign.circle" : "chart.line.uptrend.xyaxis",
-      text: (short(first.item.code) === "BTC" ? "" : short(first.item.code) + " ") + fmt(first.price.price) + " " + pct(first.price.change) } : undefined,
+      text: (short(first.item.code) === "BTC" ? "" : label(first) + " ") + fmt(first.price.price) + " " + pct(first.price.change) } : undefined,
     ears,
     home: { view: { type: "vstack", spacing: 5, children: [
       { type: "hstack", spacing: 5, children: [

@@ -106,6 +106,8 @@ private struct Ears: View {
     .font(.system(size: 11, weight: .semibold))
     .foregroundStyle(.white)
     .lineLimit(1)
+    // A label a little too long for its side (TENCENT, 香港交易所) shrinks before it's cut off.
+    .minimumScaleFactor(0.75)
     .contentShape(Rectangle())
     .onTapGesture {
       guard case .meeting(let meeting) = activity else { return model.requestExpand() }
