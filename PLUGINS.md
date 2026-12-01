@@ -61,7 +61,7 @@ them on in Settings only if you trust them. Changes to the folder are picked up 
 | `commands` | Launcher commands, each `{ "id", "title", "subtitle"?, "icon"?, "keywords"?, "hotkey"? }`; see [Beyond the notch](#beyond-the-notch). |
 | `selection` | Selected-text actions, each `{ "id", "title", "icon"? }`. |
 | `search` | `{ "keyword", "placeholder"? }`: launcher queries starting with the keyword go to the plugin. |
-| `settings` | Fields the user fills in under Settings: `type` is `text`, `secret` (kept in the Keychain), `toggle` (`"1"`/`"0"`) or `choice` (with `options`). |
+| `settings` | Fields the user fills in under Settings: `type` is `text`, `secret` (kept in the Keychain), `toggle` (`"1"`/`"0"`), `choice` (with `options`) or `list` (see [List settings](#list-settings)). |
 
 ## How a run works
 
@@ -71,8 +71,8 @@ user's PATH (including Homebrew) and proxy, plus:
 | Variable | Value |
 |---|---|
 | `ALTOOLS_API` | `1` |
-| `ALTOOLS_EVENT` | `refresh` for a scheduled run, `action:<id>` when the user clicked a `run` action, `trigger:<name>` for a [trigger link](#trigger-links), `command:<id>`, `selection:<id>` or `search` (see [Beyond the notch](#beyond-the-notch)) |
-| `ALTOOLS_INPUT` | The selected text (`selection:<id>`) or the search query (`search`); absent otherwise |
+| `ALTOOLS_EVENT` | `refresh` for a scheduled run, `action:<id>` when the user clicked a `run` action, `trigger:<name>` for a [trigger link](#trigger-links), `command:<id>`, `selection:<id>` or `search` (see [Beyond the notch](#beyond-the-notch)), `suggest:<key>` for a [list setting](#list-settings)'s search box |
+| `ALTOOLS_INPUT` | The selected text (`selection:<id>`), the search query (`search`) or what was typed in a list's search box (`suggest:<key>`); absent otherwise |
 | `ALTOOLS_PLUGIN_ID` | The plugin id |
 | `ALTOOLS_PLUGIN_DIR` | The plugin folder |
 | `ALTOOLS_DATA_DIR` | A writable folder for caches and state, kept across runs |
@@ -187,9 +187,33 @@ panel with **Copy**, and with **Replace** when `"replace": true`.
 `ALTOOLS_EVENT=search` and `ALTOOLS_INPUT=hello`; its `"results"` (rows) replace the launcher's list,
 and ↩ performs the row's action (or copies its title). Queries wait a quarter second after typing.
 
-Commands, selected-text actions and searches always start a separate run, in either `mode`, and any
+Commands, selected-text actions, searches and list suggestions always start a separate run, in either `mode`, and any
 other parts of that output (ears, home, …) update what's shown. A plugin can use only these and list
 no notch slots: see [`examples/plugins/text-tools`](examples/plugins/text-tools).
+
+## List settings
+
+A setting with `"type": "list"` holds several items: the user adds them from a search box, drags
+them into order and removes them with ×. The plugin still gets one string, the items joined by
+", " as a text setting would give it, so an item can't contain a comma.
+
+```json
+{ "key": "watchlist", "title": "Watchlist", "type": "list", "suggest": true,
+  "default": "crypto:BTCUSDT, us:AAPL", "placeholder": "Add a coin or stock" }
+```
+
+What the search box offers:
+
+- With `"suggest": true`, the plugin's own answer. A quarter second after typing stops, Altools runs
+  it with `ALTOOLS_EVENT=suggest:<key>` and the text in `ALTOOLS_INPUT`; it prints up to 20
+  `"suggestions"`, each `{ "value", "title"?, "subtitle"?, "symbol"? }`. `value` is what gets
+  stored; the title and subtitle are only shown. To name an item it has no title for (one from
+  `default`, or typed in earlier), Altools searches for the item itself and uses the suggestion with
+  that value, else the first.
+- With `options` and no `suggest`, that fixed list, filtered as the user types.
+- With neither, ↩ adds the typed text.
+
+The built-in Markets plugin's watchlist works this way.
 
 ## Stream plugins
 

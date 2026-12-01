@@ -132,6 +132,51 @@ function history(item, price, cache) {
 }
 
 const text = (t, extra) => Object.assign({ type: "text", text: t }, extra || {})
+const unescape = s => { try { return JSON.parse('"' + s + '"') } catch (e) { return s } }
+
+// The watchlist's search box (ALTOOLS_EVENT=suggest:watchlist, the typed text in ALTOOLS_INPUT).
+// Values are entries resolve() reads back exactly: crypto:BTCUSDT, us:AAPL, hk:00700.
+function suggest() {
+  const input = getenv("ALTOOLS_INPUT").trim()
+  const picks = []
+  const add = (market, code, name) => {
+    if (!picks.some(p => p.market === market && p.code === code)) picks.push({ market, code, name: name || "" })
+  }
+  if (/^(crypto|us|hk):/i.test(input)) {
+    // An entry already in the list that Settings wants a name for.
+    const item = resolve(input, {})
+    if (item) add(item.market, item.code)
+  } else if (input) {
+    const upper = input.toUpperCase(), lower = input.toLowerCase()
+    for (const code of KNOWN_CRYPTO) {
+      const names = (COIN_NAMES[code] || []).concat(Object.keys(CRYPTO_NAMES).filter(n => CRYPTO_NAMES[n] === code))
+      if (code.startsWith(upper) || names.some(n => n.toLowerCase().startsWith(lower))) add("crypto", code + "USDT")
+    }
+    if (/^[A-Z0-9]{2,}(USDT|USDC)$/i.test(input)) add("crypto", upper)
+    if (/^\d{1,5}$/.test(input)) add("hk", input.padStart(5, "0"))
+    // Tencent's search: v_hint="hk~00700~腾讯控股~txkg~GP^us~aapl.oq~Apple~apple~GP"; GP is a stock.
+    const hint = fetch("https://smartbox.gtimg.cn/s3/?v=2&t=all&q=" + encodeURIComponent(input))
+    for (const entry of ((hint.match(/"(.*)"/) || [])[1] || "").split("^")) {
+      const f = entry.split("~")
+      if (f.length >= 5 && f[4] === "GP" && (f[0] === "us" || f[0] === "hk")) {
+        add(f[0], f[0] === "us" ? f[1].split(".")[0].toUpperCase() : f[1], unescape(f[2]))
+      }
+    }
+  }
+  const top = picks.slice(0, 10)
+  // Names in the user's language come with the quotes, one request for all the stocks.
+  const prices = quotes(top.filter(p => p.market !== "crypto"))
+  return JSON.stringify({ suggestions: top.map(p => {
+    if (p.market === "crypto") {
+      return { value: "crypto:" + p.code, title: short(p.code), subtitle: [coinName(p.code), badge.crypto].filter(Boolean).join(" · ") }
+    }
+    const quote = prices[p.market + ":" + p.code]
+    const name = (quote && stockName(quote)) || p.name
+    return p.market === "us"
+      ? { value: "us:" + p.code, title: p.code, subtitle: [name, badge.us].filter(Boolean).join(" · ") }
+      : { value: "hk:" + p.code, title: name || p.code, subtitle: p.code + " · " + badge.hk }
+  }) })
+}
 
 // "mk <name>": resolve and quote one symbol for the launcher.
 function search() {
@@ -155,12 +200,14 @@ function search() {
 }
 
 function run() {
-  if (getenv("ALTOOLS_EVENT") === "search") return search()
+  const event = getenv("ALTOOLS_EVENT")
+  if (event === "search") return search()
+  if (event.startsWith("suggest:")) return suggest()
   const cachePath = dataDir + "/resolved.json"
   const historyPath = dataDir + "/history.json"
   const cache = readJSON(cachePath) || {}
   const historyCache = readJSON(historyPath) || {}
-  const entries = (getenv("ALTOOLS_SETTING_WATCHLIST") || "BTC, ETH, AAPL, NVDA, 00700").split(/[,，\n]/)
+  const entries = getenv("ALTOOLS_SETTING_WATCHLIST").split(/[,，\n]/)
   const list = []
   const unknown = []
   for (const e of entries) {
@@ -213,6 +260,8 @@ function run() {
 
   // Two rows of cards fit the open notch; more scroll.
   const page = [{ type: "grid", columns: cards.length > 4 ? 3 : 2, spacing: 5, children: cards }]
+  const emptyHint = text(zh ? "在 设置 › 插件 › 行情 里添加币或股票" : "Add coins or stocks under Settings › Plugins › Markets", { size: 10, color: "tertiary" })
+  if (!list.length) page.push(emptyHint)
   if (unknown.length) {
     page.push(text((zh ? "找不到：" : "Not found: ") + unknown.join(", ") + (zh ? "（检查拼写，或加上 us: / hk: / crypto:）" : " (check the spelling, or add us: / hk: / crypto:)"),
       { size: 10, color: "orange" }))
@@ -246,7 +295,7 @@ function run() {
         { type: "symbol", name: "chart.line.uptrend.xyaxis", size: 10, color: "green" },
         text(zh ? "行情" : "Markets", { size: 11, weight: "semibold" }),
       ] },
-    ].concat(homeRows) } },
+    ].concat(homeRows.length ? homeRows : [emptyHint]) } },
     tab: { title: zh ? "行情" : "Markets", view: { type: "vstack", spacing: 6, children: page } },
   })
 }

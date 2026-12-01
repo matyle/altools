@@ -1,4 +1,5 @@
 #if DEBUG
+import AltoolsCore
 import AppKit
 import SwiftUI
 
@@ -16,7 +17,9 @@ enum DebugRender {
     NSApp.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
     AppIndex.shared.refreshIfStale()
 
-    let scenes = makeScenes()
+    // ALTOOLS_RENDER_ONLY=<text>: just the scenes whose name contains it.
+    let only = ProcessInfo.processInfo.environment["ALTOOLS_RENDER_ONLY"]
+    let scenes = makeScenes().filter { only == nil || $0.0.contains(only!) }
     var delay = 1.0
     for (name, size, view) in scenes {
       DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
@@ -100,7 +103,47 @@ enum DebugRender {
       ("24-settings-ai", CGSize(width: 1100, height: 720), { AnyView(SettingsRoot(actions: SettingsActions(), page: .ai)) }),
       ("12-annotate", CGSize(width: 1080, height: 560), { annotate(NSSize(width: 860, height: 470)) }),
       ("12b-annotate-narrow", CGSize(width: 760, height: 520), { annotate(NSSize(width: 700, height: 430)) }),
+      ("25-plugin-list", CGSize(width: 600, height: 300), { pluginList(typed: nil) }),
+      ("26-plugin-list-search", CGSize(width: 600, height: 470), { pluginList(typed: "tencent") }),
     ]
+  }
+
+  /// Markets' watchlist as Settings shows it (needs ALTOOLS_BUILTIN_PLUGINS): named items, one still
+  /// unnamed, and with `typed`, the search box's suggestions.
+  private static func pluginList(typed: String?) -> AnyView {
+    let host = PluginHost.shared
+    host.reload()
+    guard let plugin = host.plugins.first(where: { $0.id == "markets" }),
+          let setting = plugin.manifest?.settings.first(where: { $0.kind == .list }) else { return AnyView(Text("No Markets plugin")) }
+    host.setValue("crypto:BTCUSDT, us:AAPL, hk:00700, hk:01810, ETH", of: setting, for: plugin.id)
+    for label in [PluginOutput.Suggestion(value: "crypto:BTCUSDT", title: "BTC", subtitle: "Bitcoin · Crypto"),
+                  .init(value: "us:AAPL", title: "AAPL", subtitle: "Apple Inc. · US"),
+                  .init(value: "hk:00700", title: "TENCENT", subtitle: "00700 · HK"),
+                  .init(value: "hk:01810", title: "XIAOMI-W", subtitle: "01810 · HK")] {
+      host.remember(label, for: plugin.id)
+    }
+    let field = typed.map {
+      PluginListField(plugin: plugin, setting: setting, typed: $0, suggestions: [
+        .init(value: "hk:00700", title: "TENCENT", subtitle: "00700 · HK"),
+        .init(value: "us:TCEHY", title: "TCEHY", subtitle: "Tencent Holdings Limited · US"),
+        .init(value: "hk:01698", title: "TME-SW", subtitle: "01698 · HK"),
+      ])
+    } ?? PluginListField(plugin: plugin, setting: setting)
+    return AnyView(
+      SettingsCard {
+        VStack(alignment: .leading, spacing: 10) {
+          VStack(alignment: .leading, spacing: 3) {
+            Text(setting.title).font(.system(size: 14))
+            Text(setting.note ?? "").font(.system(size: 12)).foregroundStyle(Theme.dim)
+          }
+          field
+        }
+        .padding(.vertical, 14)
+      }
+      .foregroundStyle(Theme.ink)
+      .padding(16)
+      .background(Theme.background)
+    )
   }
 
   private static func annotate(_ size: NSSize) -> AnyView {

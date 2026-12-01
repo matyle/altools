@@ -5,6 +5,8 @@ import Foundation
 public struct PluginOutput: Equatable, Sendable {
   /// Most entries a plugin's `ears` list keeps.
   public static let maximumEars = 10
+  /// Most items a `list` setting's search box offers at once.
+  public static let maximumSuggestions = 20
 
   /// What to show beside the notch: one entry, or several that take turns with other plugins' entries.
   /// Nil when the output doesn't mention `ears` (a stream line then keeps what is shown); empty when it
@@ -21,9 +23,11 @@ public struct PluginOutput: Equatable, Sendable {
   public var result: Result?
   /// Launcher rows answering a search.
   public var results: [Row]
+  /// What a `list` setting's search box offers (`suggest:<key>`).
+  public var suggestions: [Suggestion]
 
   public init(ears: [Ears]? = nil, home: Card? = nil, tab: Page? = nil, alerts: [Alert] = [], next: TimeInterval? = nil,
-              menubar: MenuBarItem? = nil, result: Result? = nil, results: [Row] = []) {
+              menubar: MenuBarItem? = nil, result: Result? = nil, results: [Row] = [], suggestions: [Suggestion] = []) {
     self.ears = ears
     self.home = home
     self.tab = tab
@@ -32,6 +36,23 @@ public struct PluginOutput: Equatable, Sendable {
     self.menubar = menubar
     self.result = result
     self.results = results
+    self.suggestions = suggestions
+  }
+
+  /// One item a `list` setting's search box offers: `value` is what gets stored and handed to the
+  /// plugin; the title and subtitle are only shown.
+  public struct Suggestion: Equatable, Sendable {
+    public var value: String
+    public var title: String
+    public var subtitle: String?
+    public var symbol: String?
+
+    public init(value: String, title: String? = nil, subtitle: String? = nil, symbol: String? = nil) {
+      self.value = value
+      self.title = title ?? value
+      self.subtitle = subtitle
+      self.symbol = symbol
+    }
   }
 
   public struct MenuBarItem: Equatable, Sendable {
@@ -181,8 +202,19 @@ public struct PluginOutput: Equatable, Sendable {
       next: number(object["next"]).map { max(PluginManifest.minimumInterval, $0) },
       menubar: (object["menubar"] as? [String: Any]).flatMap(menubar),
       result: result(object["result"]),
-      results: rows(object["results"])
+      results: rows(object["results"]),
+      suggestions: suggestions(object["suggestions"])
     )
+  }
+
+  /// Up to `maximumSuggestions`; one without a value, or whose value holds a list separator
+  /// (comma or line break), is dropped.
+  private static func suggestions(_ value: Any?) -> [Suggestion] {
+    let found = (value as? [Any] ?? []).compactMap { entry -> Suggestion? in
+      guard let o = entry as? [String: Any], let value = string(o["value"]), PluginSetting.items(value) == [value] else { return nil }
+      return Suggestion(value: value, title: string(o["title"]), subtitle: string(o["subtitle"]), symbol: string(o["symbol"]))
+    }
+    return Array(found.prefix(maximumSuggestions))
   }
 
   /// An object is one entry (dropped when malformed, as if absent); a list keeps its well-formed
@@ -309,6 +341,8 @@ public enum PluginEvent: Equatable, Sendable {
   case selection(String)
   /// A launcher query for the plugin's search keyword; the query is in `ALTOOLS_INPUT`.
   case search
+  /// Text typed into the search box of the `list` setting with this key; it's in `ALTOOLS_INPUT`.
+  case suggest(String)
 
   public var value: String {
     switch self {
@@ -318,6 +352,7 @@ public enum PluginEvent: Equatable, Sendable {
     case .command(let id): "command:\(id)"
     case .selection(let id): "selection:\(id)"
     case .search: "search"
+    case .suggest(let key): "suggest:\(key)"
     }
   }
 }

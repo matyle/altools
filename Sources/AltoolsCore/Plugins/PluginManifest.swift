@@ -166,18 +166,31 @@ public struct PluginSearch: Decodable, Equatable, Sendable {
 /// One field the user fills in under Settings; the value reaches the script as
 /// `ALTOOLS_SETTING_<KEY>`. Secrets are kept in the Keychain.
 public struct PluginSetting: Decodable, Equatable, Sendable {
-  public enum Kind: String, Decodable, Sendable { case text, secret, toggle, choice }
+  public enum Kind: String, Decodable, Sendable { case text, secret, toggle, choice, list }
 
   public var key: String
   public var title: String
   public var kind: Kind
+  /// A `choice`'s choices, or what a `list` without `suggest` picks from.
   public var options: [String]
   public var defaultValue: String?
   public var note: String?
+  /// Shown in a `list`'s empty search box.
+  public var placeholder: String?
+  /// A `list` whose search box asks the plugin (`ALTOOLS_EVENT=suggest:<key>`) rather than filtering `options`.
+  public var suggest: Bool
 
   public var environmentName: String { "ALTOOLS_SETTING_" + key.uppercased() }
 
-  enum CodingKeys: String, CodingKey { case key, title, type, options, `default`, note }
+  /// A `list` value's items. The plugin gets the list as one string, the items joined by ", ", so
+  /// an item can't hold a comma or a line break.
+  public static func items(_ value: String) -> [String] {
+    value.split(whereSeparator: { $0 == "," || $0 == "，" || $0.isNewline }).compactMap { String($0).nonEmpty }
+  }
+
+  public static func joined(_ items: [String]) -> String { items.joined(separator: ", ") }
+
+  enum CodingKeys: String, CodingKey { case key, title, type, options, `default`, note, placeholder, suggest }
 
   public init(from decoder: Decoder) throws {
     let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -193,6 +206,8 @@ public struct PluginSetting: Decodable, Equatable, Sendable {
       defaultValue = nil
     }
     note = try? c.decode(String.self, forKey: .note)
+    placeholder = try? c.decode(String.self, forKey: .placeholder)
+    suggest = (try? c.decode(Bool.self, forKey: .suggest)) ?? false
   }
 }
 

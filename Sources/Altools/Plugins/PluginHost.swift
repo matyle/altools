@@ -60,6 +60,7 @@ final class PluginHost: ObservableObject {
   private static let enabledKey = "enabledPlugins"
   private static let disabledBuiltinKey = "disabledBuiltinPlugins"
   private static let settingsKey = "pluginSettings"
+  private static let listLabelsKey = "pluginListLabels"
   private static let seenAlertsKey = "pluginSeenAlerts"
 
   func start() {
@@ -181,6 +182,30 @@ final class PluginHost: ObservableObject {
       all[id, default: [:]][setting.key] = value
       UserDefaults.standard.set(all, forKey: Self.settingsKey)
     }
+    objectWillChange.send()
+  }
+
+  /// What a `list` setting's search box offers for `query`; nil when the run failed (the log says why).
+  @MainActor
+  func suggestions(_ id: String, for setting: PluginSetting, query: String) async -> [PluginOutput.Suggestion]? {
+    await request(id, event: .suggest(setting.key), input: query)?.suggestions
+  }
+
+  /// How a `list` item is shown, remembered from the suggestion it was picked from. Nil for an item
+  /// nothing has named yet (from the default, or typed in before the setting became a list).
+  func label(of item: String, for id: String) -> PluginOutput.Suggestion? {
+    let all = UserDefaults.standard.dictionary(forKey: Self.listLabelsKey) as? [String: [String: [String: String]]] ?? [:]
+    guard let saved = all[id]?[item], let title = saved["title"] else { return nil }
+    return PluginOutput.Suggestion(value: item, title: title, subtitle: saved["subtitle"], symbol: saved["symbol"])
+  }
+
+  func remember(_ label: PluginOutput.Suggestion, for id: String) {
+    var all = UserDefaults.standard.dictionary(forKey: Self.listLabelsKey) as? [String: [String: [String: String]]] ?? [:]
+    var saved = ["title": label.title]
+    saved["subtitle"] = label.subtitle
+    saved["symbol"] = label.symbol
+    all[id, default: [:]][label.value] = saved
+    UserDefaults.standard.set(all, forKey: Self.listLabelsKey)
     objectWillChange.send()
   }
 

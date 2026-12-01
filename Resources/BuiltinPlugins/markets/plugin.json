@@ -20,9 +20,11 @@
     {
       "key": "watchlist",
       "title": "Watchlist",
-      "type": "text",
-      "default": "BTC, ETH, AAPL, NVDA, 00700",
-      "note": "Names or codes, comma separated: BTC, SOLUSDT, 腾讯, Apple, AAPL, 00700. Prefix us: / hk: / crypto: to be exact."
+      "type": "list",
+      "suggest": true,
+      "default": "crypto:BTCUSDT, crypto:ETHUSDT, us:AAPL, us:NVDA, hk:00700",
+      "placeholder": "Add a coin or stock: BTC, Apple, Tencent, 腾讯, 00700",
+      "note": "Drag to reorder; “First symbol” uses the top one."
     },
     {
       "key": "ears",

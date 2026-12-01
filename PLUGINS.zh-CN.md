@@ -59,7 +59,7 @@ Altools 定时运行这个程序，程序打印一段 JSON 告诉 Altools 要显
 | `commands` | 启动器命令，每条 `{ "id", "title", "subtitle"?, "icon"?, "keywords"?, "hotkey"? }`，见 [刘海之外](#刘海之外)。 |
 | `selection` | 划词操作，每条 `{ "id", "title", "icon"? }`。 |
 | `search` | `{ "keyword", "placeholder"? }`：以这个关键词开头的启动器输入会交给插件。 |
-| `settings` | 用户在设置里填写的字段：`type` 可以是 `text`、`secret`（存在钥匙串里）、`toggle`（`"1"`/`"0"`）或 `choice`（配合 `options`）。 |
+| `settings` | 用户在设置里填写的字段：`type` 可以是 `text`、`secret`（存在钥匙串里）、`toggle`（`"1"`/`"0"`）、`choice`（配合 `options`）或 `list`（见 [列表设置](#列表设置)）。 |
 
 ## 一次运行是怎样的
 
@@ -68,8 +68,8 @@ Altools 以插件文件夹为工作目录启动程序，环境里带着用户的
 | 变量 | 值 |
 |---|---|
 | `ALTOOLS_API` | `1` |
-| `ALTOOLS_EVENT` | 定时运行时是 `refresh`；用户点了 `run` 动作时是 `action:<id>`；[触发链接](#触发链接) 是 `trigger:<name>`；还有 `command:<id>`、`selection:<id>`、`search`（见 [刘海之外](#刘海之外)） |
-| `ALTOOLS_INPUT` | 选中的文字（`selection:<id>`）或搜索内容（`search`）；其他情况没有这个变量 |
+| `ALTOOLS_EVENT` | 定时运行时是 `refresh`；用户点了 `run` 动作时是 `action:<id>`；[触发链接](#触发链接) 是 `trigger:<name>`；还有 `command:<id>`、`selection:<id>`、`search`（见 [刘海之外](#刘海之外)）；[列表设置](#列表设置) 的搜索框是 `suggest:<key>` |
+| `ALTOOLS_INPUT` | 选中的文字（`selection:<id>`）、搜索内容（`search`），或在列表设置的搜索框里输入的文字（`suggest:<key>`）；其他情况没有这个变量 |
 | `ALTOOLS_PLUGIN_ID` | 插件 id |
 | `ALTOOLS_PLUGIN_DIR` | 插件文件夹 |
 | `ALTOOLS_DATA_DIR` | 可写的文件夹，放缓存和状态，多次运行之间会保留 |
@@ -180,8 +180,29 @@ Altools 以插件文件夹为工作目录启动程序，环境里带着用户的
 `ALTOOLS_INPUT=hello` 运行插件；它输出的 `"results"`（行）会替换启动器的列表，回车执行这一行的动作（没有动作就复制标题）。
 停止输入四分之一秒后才发请求。
 
-命令、划词和搜索总是单独运行一次，不论哪种 `mode`；这次输出里的其他部分（ears、home……）也会更新显示。
+命令、划词、搜索和列表建议总是单独运行一次，不论哪种 `mode`；这次输出里的其他部分（ears、home……）也会更新显示。
 插件可以只用这些、不写任何刘海 slot，例子见 [`examples/plugins/text-tools`](examples/plugins/text-tools)。
+
+## 列表设置
+
+`"type": "list"` 的设置可以放多项：用户在搜索框里搜到后选中添加，拖动排序，点 × 删除。插件拿到的仍是一个字符串，
+各项用 ", " 连起来，和文本设置给的一样，所以单项里不能有逗号。
+
+```json
+{ "key": "watchlist", "title": "Watchlist", "type": "list", "suggest": true,
+  "default": "crypto:BTCUSDT, us:AAPL", "placeholder": "Add a coin or stock" }
+```
+
+搜索框里给出什么：
+
+- 写了 `"suggest": true`：由插件来答。用户停止输入四分之一秒后，Altools 以 `ALTOOLS_EVENT=suggest:<key>` 运行插件，
+  输入的文字在 `ALTOOLS_INPUT`；插件输出最多 20 条 `"suggestions"`，每条是 `{ "value", "title"?, "subtitle"?, "symbol"? }`。
+  存下来的是 `value`，标题和副标题只用来显示。还没有标题的项（来自 `default`，或以前手填的），Altools 会拿这一项本身去搜，
+  用 value 相同的那条建议，没有就用第一条。
+- 写了 `options`、没写 `suggest`：在这个固定列表里按输入筛选。
+- 两个都没写：回车把输入的文字加进去。
+
+内置行情插件的自选列表就是这样做的。
 
 ## 常驻插件
 

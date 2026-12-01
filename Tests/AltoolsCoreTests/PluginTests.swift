@@ -230,5 +230,36 @@ import Testing
     let env = PluginEnvironment.variables(manifest: m, pluginDirectory: "/p", dataDirectory: "/d", event: .search, language: "en", settings: [:], input: "milk")
     #expect(env["ALTOOLS_INPUT"] == "milk")
   }
+
+  @Test func listSettingsKeepTheirItemsInOneString() throws {
+    let m = try PluginManifest.decode(Data(#"""
+    {"id": "mk", "run": "x", "settings": [
+      {"key": "watchlist", "type": "list", "suggest": true, "placeholder": "Add a coin", "default": "crypto:BTCUSDT, us:AAPL"},
+      {"key": "tags", "type": "list", "options": ["work", "home"]}]}
+    """#.utf8))
+    #expect(m.settings.map(\.kind) == [.list, .list])
+    #expect(m.settings[0].suggest && !m.settings[1].suggest)
+    #expect(m.settings[0].placeholder == "Add a coin")
+    #expect(m.settings[1].options == ["work", "home"])
+    #expect(PluginSetting.items(" crypto:BTCUSDT, us:AAPL，hk:00700\n, ") == ["crypto:BTCUSDT", "us:AAPL", "hk:00700"])
+    #expect(PluginSetting.joined(["crypto:BTCUSDT", "us:AAPL"]) == "crypto:BTCUSDT, us:AAPL")
+    // The plugin reads the same string a text setting would give it.
+    let env = PluginEnvironment.variables(manifest: m, pluginDirectory: "/p", dataDirectory: "/d", event: .suggest("watchlist"),
+                                          language: "en", settings: [:], input: "tenc")
+    #expect(env["ALTOOLS_SETTING_WATCHLIST"] == "crypto:BTCUSDT, us:AAPL")
+    #expect(env["ALTOOLS_EVENT"] == "suggest:watchlist")
+    #expect(env["ALTOOLS_INPUT"] == "tenc")
+  }
+
+  @Test func suggestionsNeedAValueWithoutSeparators() throws {
+    let o = try PluginOutput.decode(Data(#"""
+    {"suggestions": [{"value": "us:AAPL", "title": "AAPL", "subtitle": "Apple · US"}, {"value": " plain "},
+                     {"title": "no value"}, {"value": "a, b"}, {"value": "two\nlines"}, "junk"]}
+    """#.utf8))
+    #expect(o.suggestions == [.init(value: "us:AAPL", title: "AAPL", subtitle: "Apple · US"), .init(value: "plain")])
+    #expect(o.suggestions[1].title == "plain")
+    let many = (0..<30).map { #"{"value": "v\#($0)"}"# }.joined(separator: ",")
+    #expect(try PluginOutput.decode(Data(#"{"suggestions": [\#(many)]}"#.utf8)).suggestions.count == PluginOutput.maximumSuggestions)
+  }
 }
 

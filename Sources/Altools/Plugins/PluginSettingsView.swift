@@ -115,7 +115,11 @@ private struct PluginCard: View {
       if plugin.enabled, let settings = plugin.manifest?.settings, !settings.isEmpty {
         SettingsCard {
           ForEach(settings, id: \.key) { setting in
-            SettingsRow(setting.title, note: setting.note) { field(for: setting) }
+            if setting.kind == .list {
+              listRow(setting)
+            } else {
+              SettingsRow(setting.title, note: setting.note) { field(for: setting) }
+            }
           }
         }
       }
@@ -168,6 +172,20 @@ private struct PluginCard: View {
     return places.isEmpty ? "nothing visible" : places.joined(separator: ", ")
   }
 
+  /// A list takes the card's full width, so its title and note sit above it.
+  private func listRow(_ setting: PluginSetting) -> some View {
+    VStack(alignment: .leading, spacing: 10) {
+      VStack(alignment: .leading, spacing: 3) {
+        Text(setting.title).font(.system(size: 14))
+        if let note = setting.note, !note.isEmpty {
+          Text(note).font(.system(size: 12)).foregroundStyle(Theme.dim).fixedSize(horizontal: false, vertical: true)
+        }
+      }
+      PluginListField(plugin: plugin, setting: setting)
+    }
+    .padding(.vertical, 14)
+  }
+
   @ViewBuilder private func field(for setting: PluginSetting) -> some View {
     let binding = Binding(get: { host.value(of: setting, for: plugin.id) },
                           set: { host.setValue($0, of: setting, for: plugin.id) })
@@ -187,6 +205,8 @@ private struct PluginCard: View {
         ForEach(setting.options, id: \.self) { Text($0).tag($0) }
       }
       .labelsHidden().frame(width: 200)
+    case .list:
+      PluginListField(plugin: plugin, setting: setting)
     }
   }
 
