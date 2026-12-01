@@ -57,6 +57,9 @@ final class AppSettings: ObservableObject {
   @Published var notchDrawOnExternal: Bool { didSet { save(notchDrawOnExternal, "notchDrawOnExternal") } }
   /// Seconds the pointer rests on the notch before it opens.
   @Published var notchHoverDelay: Double { didSet { save(notchHoverDelay, "notchHoverDelay") } }
+  /// The panel opens on a click instead of when the pointer rests on the notch, which leaves the
+  /// pointer free to scroll through live activity.
+  @Published var notchOpensOnClick: Bool { didSet { save(notchOpensOnClick, "notchOpensOnClick") } }
   /// Read Now Playing for every player through the system bridge, not just Music and Spotify.
   @Published var notchSystemNowPlaying: Bool { didSet { save(notchSystemNowPlaying, "notchSystemNowPlaying") } }
   /// Cards on the notch's Home tab, in order (HomeCard raw values).
@@ -85,6 +88,7 @@ final class AppSettings: ObservableObject {
     notchEnabled = defaults.object(forKey: "notchEnabled") as? Bool ?? true
     notchAllDisplays = defaults.object(forKey: "notchAllDisplays") as? Bool ?? true
     notchHoverDelay = defaults.object(forKey: "notchHoverDelay") as? Double ?? 0.2
+    notchOpensOnClick = defaults.object(forKey: "notchOpensOnClick") as? Bool ?? false
     launcherEnabled = defaults.object(forKey: "launcherEnabled") as? Bool ?? true
     widgetsEnabled = defaults.object(forKey: "widgetsEnabled") as? Bool ?? true
     // Plugins used to be a notch capability ("notch.plugins"); its off switch carries over.

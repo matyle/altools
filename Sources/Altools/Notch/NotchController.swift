@@ -127,6 +127,12 @@ final class NotchModel: ObservableObject {
 
   /// Counts the turns plugin ears entries have had beside the notch; NotchController advances it.
   @Published var earsTurn = 0
+  /// Which live source the closed notch shows once the user has scrolled on it.
+  @Published var pick = ActivityPick<Source>()
+  /// +1 or −1 while the last scroll step's slide runs, 0 otherwise.
+  @Published var stepDirection = 0
+  /// The dots under the closed notch that show where it is among the live sources.
+  @Published var showsDots = false
 
   /// Every plugin ears entry asking for the space beside the notch, plugin by plugin; they take turns.
   var pluginEars: [(id: String, ears: PluginOutput.Ears)] {
@@ -134,18 +140,100 @@ final class NotchModel: ObservableObject {
     return plugins.plugins.filter { $0.shows(.ears) }.flatMap { plugin in (plugin.output?.ears ?? []).map { (id: plugin.id, ears: $0) } }
   }
 
-  var activity: Activity? {
+  /// One source of live activity for the closed notch; scrolling on the notch steps through the live ones.
+  enum Source: Hashable {
+    case meeting, lowBattery, sensors, ai, music, plugin(String)
+
+    /// Comes forward when it starts, over what the user scrolled to.
+    var isUrgent: Bool {
+      switch self {
+      case .meeting, .lowBattery, .sensors: true
+      case .ai, .music, .plugin: false
+      }
+    }
+  }
+
+  /// The sources with something to show, highest priority first; each plugin with ears entries is one.
+  var liveSources: [Source] {
     let on = AppSettings.shared.isOn
+    var live: [Source] = []
+    if on("notch.meetings"), reminders.imminentMeeting != nil { live.append(.meeting) }
+    if on("notch.power"), let state = battery.state, state.percent <= 10, !state.onAC { live.append(.lowBattery) }
+    if on("notch.sensors"), signals.sensors.active { live.append(.sensors) }
+    if center.aiRunning > 0 { live.append(.ai) }
+    if on("notch.nowplaying"), nowPlaying.track?.isPlaying == true { live.append(.music) }
+    var plugins = Set<String>()
+    for entry in pluginEars where plugins.insert(entry.id).inserted { live.append(.plugin(entry.id)) }
+    return live
+  }
+
+  var activity: Activity? {
     if let flash { return .flash(flash) }
-    if on("notch.meetings"), let meeting = reminders.imminentMeeting { return .meeting(meeting) }
-    if on("notch.power"), let state = battery.state, state.percent <= 10, !state.onAC { return .lowBattery(state.percent) }
-    if on("notch.sensors"), signals.sensors.active { return .sensors(signals.sensors) }
-    if center.aiRunning > 0 { return .ai }
-    if on("notch.nowplaying"), nowPlaying.track?.isPlaying == true { return .music }
+    let live = liveSources
+    if let source = pick.source(in: live) { return activity(for: source) }
+    guard let first = live.first else { return nil }
+    guard case .plugin = first else { return activity(for: first) }
+    // Before any scrolling, every plugin's entries take turns.
     let entries = pluginEars
-    guard !entries.isEmpty else { return nil }
     let turn = earsTurn % entries.count
     return .plugin(id: entries[turn].id, turn: turn, ears: entries[turn].ears)
+  }
+
+  /// The live source on show; during the rotation through every plugin, the one whose entry it is.
+  var shownSource: Source? {
+    let live = liveSources
+    if let source = pick.source(in: live) { return source }
+    if case .plugin? = live.first, case .plugin(let id, _, _)? = activity { return .plugin(id) }
+    return live.first
+  }
+
+  /// Where the closed notch is among two or more live sources, for the dots.
+  var sourcePlace: (index: Int, count: Int)? {
+    let live = liveSources
+    guard live.count > 1, let shown = shownSource, let index = live.firstIndex(of: shown) else { return nil }
+    return (index, live.count)
+  }
+
+  /// How many plugin entries take turns in what the closed notch shows.
+  var turnsInView: Int {
+    let live = liveSources
+    if let source = pick.source(in: live) {
+      guard case .plugin(let id) = source else { return 0 }
+      return pluginEars.filter { $0.id == id }.count
+    }
+    guard case .plugin? = live.first else { return 0 }
+    return pluginEars.count
+  }
+
+  private func activity(for source: Source) -> Activity? {
+    switch source {
+    case .meeting: return reminders.imminentMeeting.map { .meeting($0) }
+    case .lowBattery: return battery.state.map { .lowBattery($0.percent) }
+    case .sensors: return .sensors(signals.sensors)
+    case .ai: return .ai
+    case .music: return .music
+    case .plugin(let id):
+      let entries = pluginEars.filter { $0.id == id }
+      guard !entries.isEmpty else { return nil }
+      let turn = earsTurn % entries.count
+      return .plugin(id: id, turn: turn, ears: entries[turn].ears)
+    }
+  }
+
+  /// Shows the next (+1) or previous (−1) live source and keeps to it.
+  func step(_ delta: Int) {
+    let live = liveSources
+    let current = shownSource
+    pick.step(delta, from: current, in: live)
+    earsTurn = 0
+  }
+
+  /// Lets an urgent source that has just started come forward over the user's pick.
+  func noteUrgentSources() {
+    let live = liveSources
+    var next = pick
+    next.update(urgent: Set(live.filter(\.isUrgent)), live: live)
+    if next != pick { pick = next }
   }
 
   /// Tabs whose capability is on; Home always shows.
@@ -229,6 +317,14 @@ final class NotchController {
   private var earsTimer: Timer?
   /// Seconds each plugin ears entry stays beside the notch when several take turns.
   static let earsTurnSeconds: TimeInterval = 5
+  /// How far the current trackpad swipe has gone, and whether it has stepped yet (once per swipe).
+  private var swipeTravel: CGFloat = 0
+  private var swipeStepped = false
+  private var lastWheelStep = Date.distantPast
+  private var dotsWork: DispatchWorkItem?
+  private var slideWork: DispatchWorkItem?
+  /// The pointer rests on an island that opens on click; the dots stay up meanwhile.
+  private var restingOnIsland = false
   /// Meetings already announced, as "id|stage", so each reminder shows once.
   private var announcedMeetings: Set<String> = []
 
@@ -301,12 +397,18 @@ final class NotchController {
     meetingTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in self?.checkMeetings() }
     earsTimer = Timer.scheduledTimer(withTimeInterval: Self.earsTurnSeconds, repeats: true) { [weak self] _ in self?.advanceEars() }
 
+    if let scroll = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel, handler: { [weak self] event in
+      guard let self, event.window === self.window, self.scroll(event) else { return event }
+      return nil
+    }) {
+      monitors.append(scroll)
+    }
     let events: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDragged]
     if let global = NSEvent.addGlobalMonitorForEvents(matching: events, handler: { [weak self] _ in self?.trackMouse() }) {
       monitors.append(global)
     }
     if let local = NSEvent.addLocalMonitorForEvents(matching: events, handler: { [weak self] event in
-      self?.trackMouse()
+      self?.trackMouse(onIsland: true)
       return event
     }) {
       monitors.append(local)
@@ -349,7 +451,10 @@ final class NotchController {
     Publishers.MergeMany(sources)
       .receive(on: DispatchQueue.main)
       .sink { [weak self] in
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.82)) { self?.model.objectWillChange.send() }
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.82)) {
+          self?.model.objectWillChange.send()
+          self?.model.noteUrgentSources()
+        }
       }
       .store(in: &cancellables)
     model.center.$receipt.compactMap { $0 }
@@ -370,6 +475,8 @@ final class NotchController {
     notifications.stop()
     meetingTimer?.invalidate()
     earsTimer?.invalidate()
+    dotsWork?.cancel()
+    slideWork?.cancel()
     model.notes.flush()
     model.center.notchActive = false
     window?.orderOut(nil)
@@ -478,7 +585,7 @@ final class NotchController {
   /// Gives the next plugin ears entry its turn, while plugin ears are what the collapsed island shows
   /// and more than one wants the space.
   private func advanceEars() {
-    guard !model.expanded, model.card == nil, case .plugin? = model.activity, model.pluginEars.count > 1 else { return }
+    guard !model.expanded, model.card == nil, case .plugin? = model.activity, model.turnsInView > 1 else { return }
     withAnimation(.spring(response: 0.4, dampingFraction: 0.82)) { model.earsTurn += 1 }
   }
 
@@ -546,7 +653,9 @@ final class NotchController {
     return NSMouseInRect(NSEvent.mouseLocation, area, false)
   }
 
-  private func trackMouse() {
+  /// `onIsland`: the event went to the island itself, so a drag there is a click that slipped, not a
+  /// file arriving from another app.
+  private func trackMouse(onIsland: Bool = false) {
     let mouse = NSEvent.mouseLocation
     if model.expanded {
       // Stay open while pinned, or while the user is typing in it.
@@ -571,17 +680,21 @@ final class NotchController {
     let overNotch = islandVisible
       ? NSMouseInRect(mouse, rect(for: model.collapsedSize, padding: 4), false)
       : abs(mouse.x - islandCenterX) <= max(model.collapsedSize.width, 150) / 2 + 4 && mouse.y >= screen.frame.maxY - 2
+    // Opening on click leaves the pointer free to rest on a visible island and scroll; an invisible
+    // one has nothing to click, so the push against the top edge still opens it.
+    let opensOnClick = AppSettings.shared.notchOpensOnClick && islandVisible
+    setResting(overNotch && opensOnClick)
     guard overNotch else {
       expandWork?.cancel()
       expandWork = nil
       return
     }
     // Dragging a file onto the notch opens the shelf straight away.
-    if NSEvent.pressedMouseButtons & 1 != 0 {
+    if NSEvent.pressedMouseButtons & 1 != 0, !onIsland {
       expand(tab: .shelf)
       return
     }
-    guard expandWork == nil else { return }
+    guard !opensOnClick, expandWork == nil else { return }
     let work = DispatchWorkItem { [weak self] in
       self?.expandWork = nil
       self?.expand(tab: .home)
@@ -596,8 +709,82 @@ final class NotchController {
     model.hasNotch || ((model.drawsNotch || model.activity != nil) && !model.commandHeld)
   }
 
+  // MARK: Scrolling through live activity
+
+  /// Scrolling on the closed island steps through the live sources: once per trackpad or Magic Mouse
+  /// swipe (its coasting ignored), and once per wheel click at most every quarter second. True when
+  /// it took the event.
+  private func scroll(_ event: NSEvent) -> Bool {
+    guard !model.expanded, model.card == nil,
+          NSMouseInRect(NSEvent.mouseLocation, rect(for: model.collapsedSize, padding: 4), false) else { return false }
+    // Signed the way content would scroll, so "next" follows the user's natural-scrolling setting.
+    let delta = abs(event.scrollingDeltaX) > abs(event.scrollingDeltaY) ? event.scrollingDeltaX : event.scrollingDeltaY
+    if event.phase.isEmpty {
+      guard event.momentumPhase.isEmpty, delta != 0, Date().timeIntervalSince(lastWheelStep) > 0.25 else { return true }
+      lastWheelStep = Date()
+      step(delta < 0 ? 1 : -1)
+      return true
+    }
+    if event.phase.contains(.began) {
+      swipeTravel = 0
+      swipeStepped = false
+    }
+    swipeTravel += delta
+    if !swipeStepped, abs(swipeTravel) >= 24 {
+      swipeStepped = true
+      step(swipeTravel < 0 ? 1 : -1)
+    }
+    return true
+  }
+
+  private func step(_ delta: Int) {
+    guard model.sourcePlace != nil else { return }
+    expandWork?.cancel()
+    expandWork = nil
+    // The direction lands a turn before the step, so the activity on its way out slides as well.
+    slideWork?.cancel()
+    model.stepDirection = delta
+    DispatchQueue.main.async { [weak self] in
+      guard let self else { return }
+      withAnimation(.spring(response: 0.38, dampingFraction: 0.84)) { self.model.step(delta) }
+      self.showDots()
+      if !self.restingOnIsland { self.hideDots(after: 1.5) }
+      let work = DispatchWorkItem { [weak self] in self?.model.stepDirection = 0 }
+      self.slideWork = work
+      DispatchQueue.main.asyncAfter(deadline: .now() + 0.6, execute: work)
+    }
+  }
+
+  private func setResting(_ resting: Bool) {
+    guard resting != restingOnIsland else { return }
+    restingOnIsland = resting
+    if resting { showDots() } else { hideDots(after: 0.4) }
+  }
+
+  private func showDots() {
+    dotsWork?.cancel()
+    dotsWork = nil
+    guard !model.showsDots else { return }
+    withAnimation(.easeOut(duration: 0.2)) { model.showsDots = true }
+  }
+
+  private func hideDots(after delay: TimeInterval) {
+    dotsWork?.cancel()
+    let work = DispatchWorkItem { [weak self] in
+      withAnimation(.easeOut(duration: 0.25)) { self?.model.showsDots = false }
+    }
+    dotsWork = work
+    DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
+  }
+
+  // MARK: Opening
+
   /// Opens the island on `tab` (Home unless a file is being dropped or a shortcut asks for another).
   private func expand(tab: NotchModel.Tab, focus: Bool = false) {
+    restingOnIsland = false
+    dotsWork?.cancel()
+    dotsWork = nil
+    model.showsDots = false
     model.tab = tab
     if model.card != nil { cardWork?.cancel(); cardWork = nil; model.card = nil }
     collapseWork?.cancel()

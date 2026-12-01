@@ -96,6 +96,9 @@ enum DebugRender {
                                 harness: "claude-code", session: "work", window: "demo", since: Date()))
       }),
       ("11d-notch-collapsed-caps", CGSize(width: 680, height: 80), notch(nil) { $0.loadDemoFlash(.input(symbol: "capslock.fill", label: "Caps Lock")) }),
+      // An AI run as well as music, so there are two live activities to step between.
+      ("11i-notch-dots", CGSize(width: 680, height: 80), notch(nil) { $0.center.aiStarted(); $0.showsDots = true }),
+      ("11j-notch-dots-stepped", CGSize(width: 680, height: 80), notch(nil) { $0.center.aiStarted(); $0.showsDots = true; $0.step(1) }),
       ("20-settings-overview", CGSize(width: 1100, height: 720), { AnyView(SettingsRoot(actions: SettingsActions())) }),
       ("21-settings-notch", CGSize(width: 1100, height: 720), { AnyView(SettingsRoot(actions: SettingsActions(), page: .module("notch"))) }),
       ("22-settings-menubar", CGSize(width: 1100, height: 720), { AnyView(SettingsRoot(actions: SettingsActions(), page: .module("menubar"))) }),

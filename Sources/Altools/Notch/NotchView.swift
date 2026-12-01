@@ -58,20 +58,38 @@ struct NotchView: View {
             .padding(.bottom, 10)
             .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .top)))
         } else if let activity = model.activity {
-          Ears(activity: activity, model: model)
-            .frame(height: model.notchSize.height)
-            .transition(.opacity)
-            .id(activityKey(activity))
+          // The clip keeps an activity sliding in or out inside the island.
+          ZStack {
+            Ears(activity: activity, model: model)
+              .frame(height: model.notchSize.height)
+              .transition(earsTransition)
+              .id(activityKey(activity))
+          }
+          .clipped()
         }
       }
       .frame(width: size.width, height: size.height)
       .opacity(visible ? 1 : 0)
       .offset(x: model.xOffset)
       .shadow(color: .black.opacity(model.expanded || model.card != nil ? 0.4 : 0), radius: 14, y: 5)
+      if model.showsDots, visible, !model.expanded, model.card == nil, let place = model.sourcePlace {
+        SourceDots(index: place.index, count: place.count)
+          .offset(x: model.xOffset)
+          .padding(.top, 5)
+          .transition(.opacity)
+      }
       Spacer(minLength: 0)
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     .environment(\.colorScheme, .dark)
+  }
+
+  /// A scroll step slides the next activity in from the side it comes from; other changes cross-fade.
+  private var earsTransition: AnyTransition {
+    guard model.stepDirection != 0 else { return .opacity }
+    let shift = CGFloat(model.stepDirection) * 16
+    return .asymmetric(insertion: .offset(x: shift).combined(with: .opacity),
+                       removal: .offset(x: -shift).combined(with: .opacity))
   }
 
   /// Identity per kind of activity (and per plugin ears entry), so a switch cross-fades instead of morphing text.
@@ -86,6 +104,24 @@ struct NotchView: View {
     case .music: "music"
     case .plugin(let id, let turn, _): "plugin-\(id)-\(turn)"
     }
+  }
+}
+
+/// Which of the live activities the closed notch shows: a dot each, the shown one bright.
+private struct SourceDots: View {
+  let index: Int
+  let count: Int
+
+  var body: some View {
+    HStack(spacing: 4) {
+      ForEach(0..<count, id: \.self) { i in
+        Circle().fill(Color.white.opacity(i == index ? 0.95 : 0.35)).frame(width: 5, height: 5)
+      }
+    }
+    .padding(.horizontal, 7)
+    .padding(.vertical, 4)
+    .background(Capsule().fill(Color.black))
+    .animation(.easeOut(duration: 0.2), value: index)
   }
 }
 

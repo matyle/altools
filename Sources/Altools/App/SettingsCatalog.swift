@@ -211,16 +211,19 @@ enum SettingsCatalog {
 
   private static func notchCapabilities(_ settings: AppSettings, cap: (String) -> Binding<Bool>,
                                         bind: (ReferenceWritableKeyPath<AppSettings, Bool>) -> Binding<Bool>) -> [CapabilitySpec] {
-    let delay = settings.notchHoverDelay == 0 ? "instant" : String(format: "%.1f sec", settings.notchHoverDelay)
+    let delay = settings.notchOpensOnClick ? "On click" : settings.notchHoverDelay == 0 ? "instant" : String(format: "%.1f sec", settings.notchHoverDelay)
     let hoverDelay = Binding(get: { settings.notchHoverDelay }, set: { settings.notchHoverDelay = $0 })
     let notesFolder = Binding(get: { settings.notesFolder }, set: { settings.notesFolder = $0 })
     let todoList = Binding(get: { settings.todoList }, set: { settings.todoList = $0 })
     return [
       CapabilitySpec(key: "shell", title: "Notch shell",
-                     detail: "Invisible at rest, flush with the hardware notch; hover or ⌥N opens it, moving away closes it.",
+                     detail: "Invisible at rest, flush with the hardware notch; hover (or a click) or ⌥N opens it, moving away closes it. Scroll on it to switch between live activities.",
                      value: "\(delay) · \(settings.notchAllDisplays ? "All displays" : "Notched display")", hotkey: "⌥N",
                      settings: AnyView(SettingsCard {
-                       SettingsRow("Hover delay") {
+                       SettingsRow("Open", note: "On click, the pointer can rest on the notch: scroll there to switch between music, Markets and other live activity.") {
+                         SettingsPicker(selection: bind(\.notchOpensOnClick), options: [(false, "On hover"), (true, "On click")])
+                       }
+                       SettingsRow("Hover delay", note: "When it opens on hover.") {
                          SettingsPicker(selection: hoverDelay, options: [(0.0, "Instant"), (0.2, "0.2 sec"), (0.4, "0.4 sec"), (0.8, "0.8 sec")])
                        }
                        SettingsRow("Show on") {
