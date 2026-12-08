@@ -2,7 +2,7 @@
   "id": "site-monitor",
   "name": "Site monitor",
   "version": "1.0.0",
-  "author": "Altools",
+  "author": "Ledge",
   "description": "No UI: a notch alert only when a website goes down or comes back. A stream plugin.",
   "api": 1,
   "icon": "antenna.radiowaves.left.and.right",

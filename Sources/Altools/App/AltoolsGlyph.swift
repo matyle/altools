@@ -27,7 +27,7 @@ enum AltoolsGlyph {
       return true
     }
     image.isTemplate = true
-    image.accessibilityDescription = "Altools"
+    image.accessibilityDescription = "Ledge"
     return image
   }
 }

@@ -67,7 +67,7 @@ struct StatusPanelView: View {
   private func header(running: Int, total: Int) -> some View {
     HStack(spacing: 10) {
       AltoolsAppIcon(size: 36)
-      Text("Altools").font(.system(size: 16, weight: .bold))
+      Text("Ledge").font(.system(size: 16, weight: .bold))
       Spacer()
       Circle().fill(running > 0 ? Color.green : .gray).frame(width: 7, height: 7)
       Text("\(running)/\(total)").font(.system(size: 13, weight: .semibold).monospacedDigit())
@@ -110,7 +110,7 @@ struct StatusPanelView: View {
       .buttonStyle(.plain)
       Spacer()
       iconButton("gearshape", help: "Settings") { close(); actions.settings() }
-      iconButton("rectangle.portrait.and.arrow.right", help: "Quit Altools") { actions.quit() }
+      iconButton("rectangle.portrait.and.arrow.right", help: "Quit Ledge") { actions.quit() }
     }
     .padding(.horizontal, 14).padding(.vertical, 12)
   }

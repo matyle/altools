@@ -1,5 +1,5 @@
 #!/bin/sh
-# Altools stream plugin: runs until Altools stops it. Each line printed is applied at once;
+# Ledge stream plugin: runs until Ledge stops it. Each line printed is applied at once;
 # this one only ever prints alerts, so it has no UI. Contract: PLUGINS.md › Stream plugins.
 url="${ALTOOLS_SETTING_URL:-https://github.com}"
 every="${ALTOOLS_SETTING_EVERY:-30}"

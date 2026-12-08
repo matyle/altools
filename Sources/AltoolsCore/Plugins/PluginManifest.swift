@@ -207,7 +207,7 @@ public enum PluginManifestError: Error, Equatable, CustomStringConvertible {
     case .unreadable(let reason): "plugin.json can't be read: \(reason)"
     case .invalidID(let id): "\"id\" must be lowercase letters, digits and dashes (got \"\(id)\")"
     case .invalidRun(let run): "\"run\" must be a path inside the plugin folder (got \"\(run)\")"
-    case .unsupportedAPI(let api): "needs plugin API \(api); this Altools speaks \(PluginManifest.apiVersion)"
+    case .unsupportedAPI(let api): "needs plugin API \(api); this Ledge speaks \(PluginManifest.apiVersion)"
     }
   }
 }

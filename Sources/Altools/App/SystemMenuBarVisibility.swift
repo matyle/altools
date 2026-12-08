@@ -36,7 +36,7 @@ final class SystemMenuBarVisibility {
     let previous = assertion
     assertion = next
     activate(next, selector, config) { error in
-      if let error { NSLog("Altools: menu bar assertion failed: \(error)") }
+      if let error { NSLog("Ledge: menu bar assertion failed: \(error)") }
       // The new allow-list is in force before the old one goes, so nothing flickers back.
       DispatchQueue.main.async { previous?.perform(NSSelectorFromString("invalidate")) }
     }

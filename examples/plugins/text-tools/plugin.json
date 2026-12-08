@@ -2,7 +2,7 @@
   "id": "text-tools",
   "name": "Text tools",
   "version": "1.0.0",
-  "author": "Altools",
+  "author": "Ledge",
   "description": "Plugins beyond the notch: actions on selected text, a launcher command with a hotkey, and a launcher search. No UI in the notch.",
   "api": 1,
   "icon": "textformat",

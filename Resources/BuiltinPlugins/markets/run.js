@@ -1,5 +1,5 @@
 #!/usr/bin/osascript -l JavaScript
-// Altools built-in plugin: market prices. Plain JavaScript for macOS's own osascript, so it
+// Ledge built-in plugin: market prices. Plain JavaScript for macOS's own osascript, so it
 // needs nothing installed. Contract: PLUGINS.md.
 ObjC.import("Foundation")
 
@@ -12,7 +12,7 @@ app.includeStandardAdditions = true
 
 const sh = cmd => { try { return app.doShellScript(cmd) } catch (e) { return "" } }
 const q = s => "'" + String(s).replace(/'/g, "'\\''") + "'"
-// curl honours the HTTP(S)_PROXY Altools passes; Tencent answers in GBK.
+// curl honours the HTTP(S)_PROXY Ledge passes; Tencent answers in GBK.
 const fetch = (url, gbk) => sh("/usr/bin/curl -s -m 8 " + q(url) + (gbk ? " | /usr/bin/iconv -f GBK -t UTF-8" : ""))
 
 const readJSON = path => { try { return JSON.parse(sh("/bin/cat " + q(path))) } catch (e) { return null } }

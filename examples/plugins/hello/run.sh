@@ -1,5 +1,5 @@
 #!/bin/sh
-# Altools plugin example; the contract is in PLUGINS.md.
+# Ledge plugin example; the contract is in PLUGINS.md.
 now=$(date +%H:%M)
 if [ "$ALTOOLS_EVENT" = "action:greet" ]; then greeting="Hi again"; else greeting="Hello"; fi
 if [ "$ALTOOLS_LANG" = "zh" ]; then title="你好"; else title="Hello"; fi

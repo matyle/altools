@@ -98,7 +98,7 @@ func background(scale: CGFloat) -> Data {
   arrow.line(to: NSPoint(x: 304, y: 188))
   color(0x8A93A3).setStroke()
   arrow.stroke()
-  let text = "Drag Altools to Applications" as NSString
+  let text = "Drag Ledge to Applications" as NSString
   let attrs: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 13, weight: .medium), .foregroundColor: color(0x6B7280)]
   let size = text.size(withAttributes: attrs)
   text.draw(at: NSPoint(x: (540 - size.width) / 2, y: 72), withAttributes: attrs)

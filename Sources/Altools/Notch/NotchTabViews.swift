@@ -14,7 +14,7 @@ struct TodoTab: View {
       VStack(spacing: 10) {
         Image(systemName: "checklist").font(.system(size: 28)).foregroundStyle(.orange)
         Text("Reminders access needed").font(.system(size: 14, weight: .semibold))
-        Text("To-dos are your Reminders, synced to your phone by iCloud. Nothing leaves your Mac through Altools.")
+        Text("To-dos are your Reminders, synced to your phone by iCloud. Nothing leaves your Mac through Ledge.")
           .font(.system(size: 12)).foregroundStyle(.white.opacity(0.55)).multilineTextAlignment(.center).frame(maxWidth: 380)
         PermissionChip(title: "Allow access", symbol: "lock.open", denied: reminders.reminderAccess == .denied,
                        action: reminders.requestReminders)

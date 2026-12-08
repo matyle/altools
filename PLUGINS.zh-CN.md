@@ -1,10 +1,10 @@
-# Altools 插件
+# Ledge 插件
 
 [English](PLUGINS.md) · **简体中文**
 
-插件可以扩展 Altools 的任何地方：刘海（旁边的文字、主页小组件、自己的标签页、提醒卡片）、菜单栏、
+插件可以扩展 Ledge 的任何地方：刘海（旁边的文字、主页小组件、自己的标签页、提醒卡片）、菜单栏、
 启动器（带快捷键的命令和搜索），以及选中的文字。插件也可以完全没有界面，只在发生某件事时弹出提醒。一个插件就是一个文件夹，里面有 `plugin.json` 和一个任意语言写的程序。
-Altools 定时运行这个程序，程序打印一段 JSON 告诉 Altools 要显示什么。整个 API 就这么多。
+Ledge 定时运行这个程序，程序打印一段 JSON 告诉 Ledge 要显示什么。整个 API 就这么多。
 
 你可以手写，也可以把这一页交给 Claude Code 或其他编程 agent 让它来写，或者在
 **设置 › 插件 › 用 AI 做一个插件** 里直接描述你想要什么。
@@ -63,7 +63,7 @@ Altools 定时运行这个程序，程序打印一段 JSON 告诉 Altools 要显
 
 ## 一次运行是怎样的
 
-Altools 以插件文件夹为工作目录启动程序，环境里带着用户的 PATH（包括 Homebrew）和代理，另外还有：
+Ledge 以插件文件夹为工作目录启动程序，环境里带着用户的 PATH（包括 Homebrew）和代理，另外还有：
 
 | 变量 | 值 |
 |---|---|
@@ -127,7 +127,7 @@ Altools 以插件文件夹为工作目录启动程序，环境里带着用户的
 
 ## 视图：自己的界面
 
-和小组件一样，插件可以自己排版界面。在 `home.view` 或 `tab.view` 里放一棵节点树，Altools 会按刘海的风格原生绘制。
+和小组件一样，插件可以自己排版界面。在 `home.view` 或 `tab.view` 里放一棵节点树，Ledge 会按刘海的风格原生绘制。
 任何节点都可以带 `action`，带了就能点击。
 
 ```json
@@ -185,7 +185,7 @@ Altools 以插件文件夹为工作目录启动程序，环境里带着用户的
 
 ## 常驻插件
 
-响应事件而不是按时间运行的插件，设置 `"mode": "stream"`。Altools 启动程序一次，然后让它一直运行：
+响应事件而不是按时间运行的插件，设置 `"mode": "stream"`。Ledge 启动程序一次，然后让它一直运行：
 
 - **每打印一行**（stdout）就是一个输出对象，立即生效。某一行没写的部分保留原来显示的内容，所以只含 `alerts` 的一行就只弹出卡片；
   `slots` 只有 `["alerts"]` 的插件完全没有界面。
@@ -235,7 +235,7 @@ EOF
 
 把这一页和一句话交给你的 agent，比如：
 
-> 按照 PLUGINS.md，在 `~/Library/Application Support/Altools/Plugins/hn/` 写一个 Altools 插件，
+> 按照 PLUGINS.md，在 `~/Library/Application Support/Altools/Plugins/hn/` 写一个 Ledge 插件，
 > 在「插件」页显示 Hacker News 前 5 条，在刘海旁边显示第一条的分数。
 > 用 `ALTOOLS_EVENT=refresh` 运行一次，确认它打印的是合法 JSON。
 
@@ -244,7 +244,7 @@ EOF
 ## 分享和发布
 
 **文件。** 设置 › 插件 › **导出…** 会把插件存成 `<id>.altoolsplugin`（就是压缩后的文件夹）。
-别人装了 Altools 后，双击它、拖到 Altools 上，或者用 **导入…** 都可以安装；Altools 会先显示名字、作者和显示位置，
+别人装了 Ledge 后，双击它、拖到 Ledge 上，或者用 **导入…** 都可以安装；Ledge 会先显示名字、作者和显示位置，
 确认后才安装。
 
 **链接。** 把插件放进一个 GitHub 仓库，然后分享：

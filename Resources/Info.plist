@@ -5,12 +5,12 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>Altools</string>
+	<string>Ledge</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>Altools Plugin</string>
+			<string>Ledge Plugin</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -27,7 +27,7 @@
 			<key>UTTypeIdentifier</key>
 			<string>local.altools.plugin</string>
 			<key>UTTypeDescription</key>
-			<string>Altools Plugin</string>
+			<string>Ledge Plugin</string>
 			<key>UTTypeConformsTo</key>
 			<array>
 				<string>public.zip-archive</string>
@@ -42,13 +42,13 @@
 		</dict>
 	</array>
 	<key>CFBundleExecutable</key>
-	<string>Altools</string>
+	<string>Ledge</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
 	<string>local.altools.menubar</string>
 	<key>CFBundleName</key>
-	<string>Altools</string>
+	<string>Ledge</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -71,7 +71,7 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Altools shows the song playing in Music or Spotify in the notch and lets you pause or skip it. It only talks to these two players.</string>
+	<string>Ledge shows the song playing in Music or Spotify in the notch and lets you pause or skip it. It only talks to these two players.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>The notch shows today's next meeting with a countdown and a Join button.</string>
 	<key>NSCalendarsUsageDescription</key>

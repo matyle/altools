@@ -72,7 +72,7 @@ final class PluginMaker: ObservableObject {
 
   private static var systemPrompt: String {
     let guide = Bundle.main.url(forResource: "PLUGINS", withExtension: "md").flatMap { try? String(contentsOf: $0, encoding: .utf8) }
-      ?? "Altools plugin API: see https://github.com/matyle/altools/blob/main/PLUGINS.md"
+      ?? "Ledge plugin API: see https://github.com/matyle/altools/blob/main/PLUGINS.md"
     return """
     You are building a plugin for Altools, a macOS notch app. The current directory is the Altools \
     Plugins folder. Follow this API exactly:

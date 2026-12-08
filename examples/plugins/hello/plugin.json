@@ -2,7 +2,7 @@
   "id": "hello",
   "name": "Hello",
   "version": "1.0.0",
-  "author": "Altools",
+  "author": "Ledge",
   "description": "The smallest plugin: the time beside the notch and one row for each kind of action.",
   "api": 1,
   "icon": "hand.wave.fill",

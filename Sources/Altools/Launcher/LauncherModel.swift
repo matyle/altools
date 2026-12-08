@@ -24,7 +24,7 @@ struct LauncherItem: Identifiable {
   let action: () -> Void
 }
 
-/// A built-in command shown in launcher search ("Capture Area", "Quit Altools"…).
+/// A built-in command shown in launcher search ("Capture Area", "Quit Ledge"…).
 struct LauncherCommand {
   let title: String
   let keywords: String

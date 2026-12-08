@@ -360,7 +360,7 @@ private struct LauncherFooter: View {
 
   private var leftLabel: String {
     switch model.mode {
-    case .search: "Altools"
+    case .search: "Ledge"
     case .clipboard: "\(model.clipboard.items.count) items"
     case .ai: settings.toolPolicy.displayName
     }

@@ -86,7 +86,7 @@ struct HomeTab: View {
         } else {
           Text("Nothing playing").font(.system(size: 12, weight: .semibold))
           Text(nowPlaying.automationDenied
-               ? "Allow Altools under Privacy & Security › Automation."
+               ? "Allow Ledge under Privacy & Security › Automation."
                : "Music from any player shows here")
             .font(.system(size: 11)).foregroundStyle(.white.opacity(0.5))
             .fixedSize(horizontal: false, vertical: true)

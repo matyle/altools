@@ -16,7 +16,7 @@ enum PluginPackage {
     let panel = NSSavePanel()
     panel.nameFieldStringValue = "\(plugin.id).\(fileExtension)"
     panel.allowedContentTypes = [contentType]
-    panel.message = "Anyone with Altools can double-click this file to install \(plugin.name)."
+    panel.message = "Anyone with Ledge can double-click this file to install \(plugin.name)."
     guard panel.runModal() == .OK, let url = panel.url else { return }
     do {
       try zip(plugin.folder, to: url)
@@ -141,7 +141,7 @@ enum PluginPackage {
     let encodedRef = ref.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed.subtracting(CharacterSet(charactersIn: "/"))) ?? ref
     guard let listURL = URL(string: "https://api.github.com/repos/\(repo)/git/trees/\(encodedRef)?recursive=1") else { return nil }
     var request = URLRequest(url: listURL, timeoutInterval: 15)
-    request.setValue("Altools", forHTTPHeaderField: "User-Agent")
+    request.setValue("Ledge", forHTTPHeaderField: "User-Agent")
     request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
     guard let (data, response) = try? await ProxySession.shared.data(for: request),
           (response as? HTTPURLResponse)?.statusCode == 200,

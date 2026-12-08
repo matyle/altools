@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Builds Altools.app into ./build. Usage: scripts/build-app.sh [debug|release] [install|dmg]
+# Builds Ledge.app into ./build. Usage: scripts/build-app.sh [debug|release] [install|dmg]
 # "install" also copies it to /Applications, the copy to run: macOS 27 refuses menu bar
-# items from the ./build location. "dmg" also makes build/Altools.dmg, a disk image with
+# items from the ./build location. "dmg" also makes build/Ledge.dmg, a disk image with
 # the app beside an Applications shortcut to drag it onto.
 set -euo pipefail
 
 config="${1:-release}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
-app="$root/build/Altools.app"
+app="$root/build/Ledge.app"
 
 cd "$root"
 swift build -c "$config"
@@ -15,7 +15,7 @@ bin="$(swift build -c "$config" --show-bin-path)/Altools"
 
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-cp "$bin" "$app/Contents/MacOS/Altools"
+cp "$bin" "$app/Contents/MacOS/Ledge"
 cp "$root/Resources/Info.plist" "$app/Contents/Info.plist"
 cp "$root/Resources/AppIcon.icns" "$app/Contents/Resources/AppIcon.icns"
 # The plugin guide (read by the AI plugin maker) and the example plugins (Settings › Install examples).
@@ -47,25 +47,26 @@ codesign --force --sign "$identity" --identifier local.altools.menubar "$app"
 echo "Built $app (signed with: $identity)"
 
 if [[ "${2:-}" == "install" ]]; then
-  rm -rf /Applications/Altools.app
-  cp -R "$app" /Applications/Altools.app
-  echo "Installed /Applications/Altools.app"
+  # The app was called Altools before; one copy per bundle ID keeps Launch Services and login items unambiguous.
+  rm -rf /Applications/Ledge.app /Applications/Altools.app
+  cp -R "$app" /Applications/Ledge.app
+  echo "Installed /Applications/Ledge.app"
 fi
 
 if [[ "${2:-}" == "dmg" ]]; then
-  rm -f "$root/build/Altools.dmg"
+  rm -f "$root/build/Ledge.dmg"
   if command -v dmgbuild >/dev/null 2>&1; then
     # Window layout and background need dmgbuild (pip install dmgbuild); it works without Finder.
     dmgbuild -s "$root/scripts/dmg-settings.py" -D app="$app" -D background="$root/Resources/dmg-background.png" \
-      "Altools" "$root/build/Altools.dmg"
+      "Ledge" "$root/build/Ledge.dmg"
   else
     staging="$root/build/dmg"
     rm -rf "$staging"
     mkdir -p "$staging"
     cp -R "$app" "$staging/"
     ln -s /Applications "$staging/Applications"
-    hdiutil create -quiet -volname "Altools" -srcfolder "$staging" -fs HFS+ -format UDZO -ov "$root/build/Altools.dmg"
+    hdiutil create -quiet -volname "Ledge" -srcfolder "$staging" -fs HFS+ -format UDZO -ov "$root/build/Ledge.dmg"
     rm -rf "$staging"
   fi
-  echo "Built $root/build/Altools.dmg"
+  echo "Built $root/build/Ledge.dmg"
 fi

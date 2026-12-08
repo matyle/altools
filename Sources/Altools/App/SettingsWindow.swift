@@ -246,7 +246,7 @@ private struct TopBar: View {
         Button { state.page = .overview } label: {
           HStack(spacing: 6) {
             Image(systemName: "chevron.left").font(.system(size: 10, weight: .bold))
-            Text("Altools")
+            Text("Ledge")
           }
           .font(.system(size: 13)).foregroundStyle(Theme.dim)
           .padding(.horizontal, 12).frame(height: 28)
@@ -255,7 +255,7 @@ private struct TopBar: View {
         .buttonStyle(.plain)
         Text("/").foregroundStyle(Theme.faint)
       } else {
-        Text("Altools").font(.system(size: 13)).foregroundStyle(Theme.dim)
+        Text("Ledge").font(.system(size: 13)).foregroundStyle(Theme.dim)
         Text("·").foregroundStyle(Theme.faint)
       }
       HStack(spacing: 6) {
@@ -352,7 +352,7 @@ private struct OverviewPage: View {
         VStack(alignment: .leading, spacing: 8) {
           HStack(alignment: .firstTextBaseline, spacing: 14) {
             Text("Overview").font(.system(size: 34, weight: .bold))
-            Text("Every Altools module and capability, on one screen").font(.system(size: 17)).foregroundStyle(Theme.dim)
+            Text("Every Ledge module and capability, on one screen").font(.system(size: 17)).foregroundStyle(Theme.dim)
           }
           HStack(spacing: 10) {
             stat(running, "/ \(modules.count) modules running")
@@ -720,7 +720,7 @@ private struct ShortcutsPage: View {
 
 private struct PermissionsPage: View {
   var body: some View {
-    PageScaffold(title: "Permissions", subtitle: "What macOS lets Altools do") {
+    PageScaffold(title: "Permissions", subtitle: "What macOS lets Ledge do") {
       SettingsCard {
         row("Accessibility", "hand.raised.fill", "Read selected text, paste back, notifications in the notch, Caps Lock.",
             granted: Permissions.accessibilityGranted) {
@@ -807,7 +807,7 @@ private struct GeneralPage: View {
   @State private var loginError: String?
 
   var body: some View {
-    PageScaffold(title: "General", subtitle: "How Altools starts and runs") {
+    PageScaffold(title: "General", subtitle: "How Ledge starts and runs") {
       SettingsCard {
         SettingsRow("Launch at login", note: loginError) {
           PillToggle(isOn: Binding(get: { launchAtLogin }, set: { on in
@@ -835,7 +835,7 @@ private struct AboutPage: View {
       HStack(spacing: 18) {
         AltoolsAppIcon(size: 84)
         VStack(alignment: .leading, spacing: 6) {
-          Text("Altools").font(.system(size: 22, weight: .bold))
+          Text("Ledge").font(.system(size: 22, weight: .bold))
           Text("Version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev")")
             .foregroundStyle(Theme.dim)
           Text("Launcher, clipboard, selection actions, capture, a notch island and a tidy menu bar — in one menu-bar app.")

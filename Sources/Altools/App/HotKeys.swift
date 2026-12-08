@@ -45,7 +45,7 @@ final class HotKeyCenter {
                                      GetApplicationEventTarget(), 0, &ref)
     guard status == noErr, let ref else {
       failed.append(binding)
-      NSLog("Altools: hotkey \(binding.display) is taken (status \(status))")
+      NSLog("Ledge: hotkey \(binding.display) is taken (status \(status))")
       return nil
     }
     refs[id] = ref

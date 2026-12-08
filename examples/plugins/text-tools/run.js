@@ -1,5 +1,5 @@
 #!/usr/bin/osascript -l JavaScript
-// Altools plugin example: no notch UI, only selected-text actions, a command and a search.
+// Ledge plugin example: no notch UI, only selected-text actions, a command and a search.
 // Contract: PLUGINS.md › Beyond the notch.
 ObjC.import("Foundation")
 const env = $.NSProcessInfo.processInfo.environment

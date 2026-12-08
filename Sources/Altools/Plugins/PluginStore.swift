@@ -93,7 +93,7 @@ final class PluginStore: ObservableObject {
 
   private static func fetch(_ url: URL, json: Bool = false) async throws -> Data {
     var request = URLRequest(url: url, timeoutInterval: 12)
-    request.setValue("Altools", forHTTPHeaderField: "User-Agent")
+    request.setValue("Ledge", forHTTPHeaderField: "User-Agent")
     if json { request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept") }
     let (data, response) = try await ProxySession.shared.data(for: request)
     // A file:// registry (the runtime test) has no HTTP status.
