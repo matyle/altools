@@ -1,4 +1,5 @@
 #if DEBUG
+import AltoolsCore
 import AppKit
 import SwiftUI
 
@@ -92,6 +93,8 @@ enum DebugRender {
         $0.card = .agent(.init(id: "1", kind: "approval", name: "api-server refactor", summary: "Run `swift test --filter Router` to check the new routes?",
                                 harness: "claude-code", session: "work", window: "demo", since: Date()))
       }),
+      ("11i-notch-card-punch", CGSize(width: 680, height: 140), notch(nil) { $0.punch.loadDemo(.clockIn); $0.card = .punch(.clockIn) }),
+      ("11j-notch-card-punch-confirm", CGSize(width: 680, height: 140), notch(nil) { $0.punch.loadDemo(.clockOut, secondStep: true); $0.card = .punch(.clockOut) }),
       ("11d-notch-collapsed-caps", CGSize(width: 680, height: 80), notch(nil) { $0.loadDemoFlash(.input(symbol: "capslock.fill", label: "Caps Lock")) }),
       ("20-settings-overview", CGSize(width: 1100, height: 720), { AnyView(SettingsRoot(actions: SettingsActions())) }),
       ("21-settings-notch", CGSize(width: 1100, height: 720), { AnyView(SettingsRoot(actions: SettingsActions(), page: .module("notch"))) }),

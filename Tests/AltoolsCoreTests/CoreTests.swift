@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import AltoolsCore
 
@@ -148,5 +149,53 @@ import Testing
 
   @Test func hashWithoutSpaceIsNotHeading() {
     #expect(MarkdownBlock.parse("#hashtag\n1.5 is a number") == [.paragraph("#hashtag\n1.5 is a number")])
+  }
+}
+
+@Suite struct PunchClockTests {
+  private var calendar: Calendar {
+    var c = Calendar(identifier: .gregorian)
+    c.timeZone = TimeZone(identifier: "Asia/Shanghai")!
+    return c
+  }
+
+  /// 2026-12-08 is a Tuesday; 2026-12-12 a Saturday.
+  private func date(_ day: Int, _ hour: Int, _ minute: Int) -> Date {
+    calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute))!
+  }
+
+  private func due(_ day: Int, _ hour: Int, _ minute: Int, confirmed: Set<String> = []) -> PunchClock.Shift? {
+    PunchClock.due(at: date(day, hour, minute), schedule: .standard, confirmed: confirmed, calendar: calendar)
+  }
+
+  @Test(arguments: [
+    (8, 59, nil), (9, 0, PunchClock.Shift.clockIn), (9, 39, .clockIn), (9, 40, nil),
+    (12, 0, nil), (17, 59, nil), (18, 0, .clockOut), (19, 59, .clockOut), (20, 0, nil),
+  ] as [(Int, Int, PunchClock.Shift?)])
+  func windowsOnAWorkday(hour: Int, minute: Int, expected: PunchClock.Shift?) {
+    #expect(due(8, hour, minute) == expected)
+  }
+
+  @Test func weekendNeverDue() {
+    #expect(due(12, 9, 10) == nil)
+    #expect(due(12, 18, 30) == nil)
+  }
+
+  @Test func confirmedShiftStopsOnlyThatShiftThatDay() {
+    let confirmed: Set = [PunchClock.key(.clockIn, on: date(8, 9, 5), calendar: calendar)]
+    #expect(confirmed == ["2026-12-08|in"])
+    #expect(due(8, 9, 10, confirmed: confirmed) == nil)
+    #expect(due(8, 18, 10, confirmed: confirmed) == .clockOut)
+    #expect(due(9, 9, 10, confirmed: confirmed) == .clockIn)
+  }
+
+  @Test func emptyOrReversedWindowNeverMatches() {
+    #expect(!PunchClock.Window(start: 600, end: 600).contains(minute: 600))
+    #expect(!PunchClock.Window(start: 1200, end: 60).contains(minute: 1300))
+  }
+
+  @Test func formatsMinutes() {
+    #expect(PunchClock.format(minute: 580) == "09:40")
+    #expect(PunchClock.format(minute: 1200) == "20:00")
   }
 }

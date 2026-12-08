@@ -77,8 +77,10 @@ final class NotchModel: ObservableObject {
   }
 
   /// A card that drops down from the island without opening it fully: a meeting about
-  /// to start, or another app's notification.
+  /// to start, another app's notification, or the clock-in / clock-out reminder.
   enum Card: Equatable {
+    /// Stays until the user confirms twice; no other card replaces it.
+    case punch(PunchClock.Shift)
     case meeting(RemindersStore.Meeting, startingNow: Bool)
     case notification(NotificationWatcher.Banner)
     case agent(AgentInbox.Item)
@@ -120,6 +122,7 @@ final class NotchModel: ObservableObject {
   let signals = SystemSignals()
   let agents = AgentInbox.shared
   let plugins = PluginHost.shared
+  let punch = PunchClockStore()
   let center = ActivityCenter.shared
 
   private var flashWork: DispatchWorkItem?
@@ -213,10 +216,13 @@ final class NotchController {
   private let volume = VolumeMonitor()
   private let spacer = NotchSpacer()
   var spacerDescription: String { spacer.debugDescription }
+  var punchMirrorCount: Int { punchMirrors.count }
 
   private let notifications = NotificationWatcher()
   private var cardWork: DispatchWorkItem?
   private var meetingTimer: Timer?
+  /// The punch card on each display other than the island's, while a shift is due.
+  private var punchMirrors: [(screen: NSScreen, panel: NSPanel)] = []
   /// Meetings already announced, as "id|stage", so each reminder shows once.
   private var announcedMeetings: Set<String> = []
 
@@ -286,7 +292,15 @@ final class NotchController {
     model.openNotification = { [weak self] banner in self?.notifications.open(banner) }
     model.requestExpand = { [weak self] in self?.expand(tab: .home) }
     if AppSettings.shared.notchNotifications { notifications.start() }
-    meetingTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in self?.checkMeetings() }
+    meetingTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
+      self?.checkMeetings()
+      self?.model.punch.refresh()
+    }
+    model.punch.$due.removeDuplicates()
+      .receive(on: DispatchQueue.main)
+      .sink { [weak self] _ in DispatchQueue.main.async { self?.syncPunchCard() } }
+      .store(in: &cancellables)
+    model.punch.refresh()
 
     let events: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDragged]
     if let global = NSEvent.addGlobalMonitorForEvents(matching: events, handler: { [weak self] _ in self?.trackMouse() }) {
@@ -356,6 +370,7 @@ final class NotchController {
     spacer.stop()
     notifications.stop()
     meetingTimer?.invalidate()
+    removePunchMirrors()
     model.notes.flush()
     model.center.notchActive = false
     window?.orderOut(nil)
@@ -434,6 +449,7 @@ final class NotchController {
     window.setFrame(NSRect(x: x, y: frame.maxY - windowSize.height,
                            width: windowSize.width, height: windowSize.height), display: true)
     model.xOffset = offsetInWindow
+    syncPunchMirrors()
   }
 
   /// The notch's on-screen rect for the given content size, in screen coordinates.
@@ -476,6 +492,52 @@ final class NotchController {
     }
   }
 
+  /// Puts the clock-in / clock-out card up while one is due and takes it down once confirmed.
+  /// It has no timer: it stays until `punch.due` goes nil, and comes back after the notch closes.
+  private func syncPunchCard() {
+    if let shift = model.punch.due {
+      guard !model.expanded, model.card != .punch(shift) else { return }
+      cardWork?.cancel()
+      cardWork = nil
+      window?.ignoresMouseEvents = false
+      withAnimation(.spring(response: 0.42, dampingFraction: 0.78)) { model.card = .punch(shift) }
+    } else if case .punch = model.card {
+      dismissCard()
+    }
+    syncPunchMirrors()
+  }
+
+  /// One card per other display, so the reminder is on every screen at once; clicks on any of
+  /// them go to the same store. Rebuilt only when the due state or the set of displays changes.
+  private func syncPunchMirrors() {
+    let others = model.punch.due == nil || window == nil ? [] : NSScreen.screens.filter { $0 != screen }
+    guard others != punchMirrors.map(\.screen) else { return }
+    removePunchMirrors()
+    for other in others {
+      let inset = other.safeAreaInsets.top > 0 ? other.safeAreaInsets.top : max(other.frame.maxY - other.visibleFrame.maxY, 24)
+      let size = CGSize(width: NotchModel.cardSize.width, height: inset + NotchModel.cardSize.height - 14)
+      let panel = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+      panel.level = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 3)
+      panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
+      panel.backgroundColor = .clear
+      panel.isOpaque = false
+      panel.hasShadow = true
+      panel.isReleasedWhenClosed = false
+      let hosting = FirstClickHostingView(rootView: AnyView(PunchMirrorView(punch: model.punch, topInset: inset)))
+      hosting.sizingOptions = []
+      panel.contentView = hosting
+      panel.setFrame(NSRect(x: other.frame.midX - size.width / 2, y: other.frame.maxY - size.height,
+                            width: size.width, height: size.height), display: true)
+      panel.orderFrontRegardless()
+      punchMirrors.append((other, panel))
+    }
+  }
+
+  private func removePunchMirrors() {
+    punchMirrors.forEach { $0.panel.orderOut(nil) }
+    punchMirrors = []
+  }
+
   func dismissCard() {
     cardWork?.cancel()
     cardWork = nil
@@ -485,6 +547,7 @@ final class NotchController {
 
   private func showCard(_ card: NotchModel.Card, for seconds: Double) {
     guard !model.expanded else { return }
+    if case .punch = model.card { return }
     // An agent card stays its full time; a newer agent may replace it, nothing else.
     if case .agent = model.card, !isAgent(card) { return }
     followPointer()
@@ -599,6 +662,7 @@ final class NotchController {
       window.orderFrontRegardless()
     }
     withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { model.expanded = false }
+    syncPunchCard()
   }
 }
 

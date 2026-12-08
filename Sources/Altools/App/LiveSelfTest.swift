@@ -64,6 +64,7 @@ final class LiveSelfTest {
       if only == nil || only == "selection" { await selectionFlow() }
       if only == nil || only == "capture" { await captureFlow() }
       if only == "cards" { await cardsFlow() }
+      if only == "punch" { await punchFlow() }
       if only == "menubar" { await menuBarFlow() }
       if only == "notchshot" {
         report.append("INFO  activity=\(String(describing: notch.model.activity).prefix(80)) commandHeld=\(notch.model.commandHeld) drawsNotch=\(notch.model.drawsNotch) flagsNow=\(NSEvent.modifierFlags.contains(.command))")
@@ -206,6 +207,59 @@ final class LiveSelfTest {
     check("volume change shows in the notch", sawVolume)
     await shot(notch.window, "11-notch-volume")
     await volumeTask.value
+  }
+
+  /// Needs a clock-in or clock-out window covering now; it confirms that shift for today.
+  private func punchFlow() async {
+    guard let shift = notch.model.punch.due else {
+      report.append("SKIP  punch: no unconfirmed window covers now")
+      return
+    }
+    check("punch card is up", notch.model.card == .punch(shift), "card=\(String(describing: notch.model.card).prefix(60))")
+    await shot(notch.window, "20-punch-card")
+
+    await runProcess("/usr/bin/osascript", ["-e", "display notification \"Lunch is ready\" with title \"Altools punch test\""])
+    await wait(3)
+    check("a notification does not replace the punch card", notch.model.card == .punch(shift))
+    check("the notification still lands in the inbox", notch.model.inbox.first?.title == "Altools punch test",
+          notch.model.inbox.first?.title ?? "inbox empty")
+
+    check("the card is on every display", notch.punchMirrorCount == NSScreen.screens.count - 1,
+          "\(notch.punchMirrorCount) extra card(s), \(NSScreen.screens.count) display(s)")
+
+    notch.model.pinned = true
+    notch.toggleExpanded()
+    await wait(0.8)
+    check("opening the notch hides the card", notch.model.expanded && notch.model.card == nil)
+    notch.model.pinned = false
+    notch.toggleExpanded()
+    await wait(0.8)
+    check("closing the notch brings the card back", notch.model.card == .punch(shift))
+
+    await clickPunchButton()
+    check("first click asks for a second", notch.model.punch.awaitingSecondConfirm && notch.model.card == .punch(shift))
+    await shot(notch.window, "21-punch-confirm")
+    await clickPunchButton()
+    let key = PunchClock.key(shift, on: Date())
+    check("second click clears the reminder", notch.model.punch.due == nil && notch.model.card == nil,
+          "card=\(String(describing: notch.model.card).prefix(60))")
+    check("today's shift is remembered", AppSettings.shared.punchConfirmed.contains(key), key)
+    check("the other displays' cards are gone", notch.punchMirrorCount == 0)
+  }
+
+  /// Clicks the card's right-hand button (Clocked in / Confirm) with a real mouse event.
+  private func clickPunchButton() async {
+    guard let window = notch.window else { return }
+    let x = window.frame.midX + notch.model.xOffset + NotchModel.cardSize.width / 2 - 50
+    let y = window.frame.maxY - notch.model.notchSize.height - 23
+    let point = CGPoint(x: x, y: NSScreen.screens[0].frame.height - y)
+    moveMouse(to: NSPoint(x: x, y: y))
+    await wait(0.3)
+    for type in [CGEventType.leftMouseDown, .leftMouseUp] {
+      CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: .left)?.post(tap: .cghidEventTap)
+      await wait(0.08)
+    }
+    await wait(0.8)
   }
 
   /// Screenshots the menu bar collapsed and revealed; the hider is reached through the app delegate.

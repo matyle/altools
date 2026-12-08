@@ -52,7 +52,7 @@ struct NotchView: View {
             .padding(.bottom, 12)
             .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
         } else if let card = model.card {
-          CardView(card: card, dismiss: model.dismissCard, openNotification: model.openNotification)
+          CardView(card: card, punch: model.punch, dismiss: model.dismissCard, openNotification: model.openNotification)
             .padding(.top, model.notchSize.height)
             .padding(.horizontal, 16)
             .padding(.bottom, 10)
@@ -380,25 +380,52 @@ struct NotchSectionTitle: View {
 
 // MARK: Cards
 
-/// A meeting reminder or another app's notification, dropped down from the island.
+/// The punch card alone, hung from the top of a display the island isn't on.
+struct PunchMirrorView: View {
+  @ObservedObject var punch: PunchClockStore
+  /// Height of that display's notch or menu bar.
+  let topInset: CGFloat
+
+  var body: some View {
+    if let shift = punch.due {
+      ZStack(alignment: .top) {
+        NotchShape(bottomRadius: 22).fill(Color.black)
+        CardView(card: .punch(shift), punch: punch, dismiss: {}, openNotification: { _ in })
+          .padding(.top, topInset)
+          .padding(.horizontal, 16)
+          .padding(.bottom, 10)
+      }
+      .frame(width: NotchModel.cardSize.width, height: topInset + NotchModel.cardSize.height - 14)
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+      .environment(\.colorScheme, .dark)
+    }
+  }
+}
+
+/// A meeting reminder, the clock-in / clock-out reminder or another app's notification, dropped down from the island.
 private struct CardView: View {
   let card: NotchModel.Card
+  @ObservedObject var punch: PunchClockStore
   let dismiss: () -> Void
   let openNotification: (NotificationWatcher.Banner) -> Void
 
   var body: some View {
     HStack(spacing: 12) {
       switch card {
+      case .punch(let shift): punchCard(shift)
       case .meeting(let meeting, let startingNow): meetingCard(meeting, startingNow: startingNow)
       case .notification(let banner): notificationCard(banner)
       case .agent(let item): agentCard(item)
       case .plugin(let id, let alert): PluginAlertCard(pluginID: id, alert: alert, dismiss: dismiss)
       }
-      Button(action: dismiss) {
-        Image(systemName: "xmark").font(.system(size: 10, weight: .bold)).foregroundStyle(.white.opacity(0.5))
-          .frame(width: 22, height: 22).background(Color.white.opacity(0.1), in: Circle())
+      // The punch card goes away only through its own two confirmations.
+      if case .punch = card {} else {
+        Button(action: dismiss) {
+          Image(systemName: "xmark").font(.system(size: 10, weight: .bold)).foregroundStyle(.white.opacity(0.5))
+            .frame(width: 22, height: 22).background(Color.white.opacity(0.1), in: Circle())
+        }
+        .buttonStyle(.plain)
       }
-      .buttonStyle(.plain)
     }
     .foregroundStyle(.white)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -429,6 +456,49 @@ private struct CardView: View {
       }
       .buttonStyle(.plain)
     }
+  }
+
+  @ViewBuilder private func punchCard(_ shift: PunchClock.Shift) -> some View {
+    let window = AppSettings.shared.punchSchedule.window(for: shift)
+    let tint: Color = punch.awaitingSecondConfirm ? .green : .orange
+    Image(systemName: shift == .clockIn ? "building.2.fill" : "figure.walk.departure")
+      .font(.system(size: 15, weight: .semibold)).foregroundStyle(tint)
+      .frame(width: 36, height: 36).background(tint.opacity(0.2), in: RoundedRectangle(cornerRadius: 10))
+    VStack(alignment: .leading, spacing: 2) {
+      Text(AppSettings.shared.punchText(shift)).font(.system(size: 13, weight: .semibold)).lineLimit(1)
+      if punch.awaitingSecondConfirm {
+        Text("Tap Confirm once more").font(.system(size: 11, weight: .medium)).foregroundStyle(tint)
+      } else {
+        TimelineView(.periodic(from: .now, by: 30)) { context in
+          Text("\(PunchClock.format(minute: window.start))–\(PunchClock.format(minute: window.end)) · \(Self.timeLeft(until: window.end, now: context.date))")
+            .font(.system(size: 11, weight: .medium).monospacedDigit()).foregroundStyle(tint)
+        }
+      }
+    }
+    Spacer(minLength: 4)
+    if punch.awaitingSecondConfirm {
+      Button { punch.cancelConfirm() } label: {
+        Text("Back").font(.system(size: 12, weight: .semibold))
+          .padding(.horizontal, 12).frame(height: 28)
+          .background(Color.white.opacity(0.12), in: Capsule())
+      }
+      .buttonStyle(.plain)
+    }
+    Button { punch.confirm() } label: {
+      Text(punch.awaitingSecondConfirm ? "Confirm" : (shift == .clockIn ? "Clocked in" : "Clocked out"))
+        .font(.system(size: 12, weight: .semibold))
+        .padding(.horizontal, 12).frame(height: 28)
+        .background(tint, in: Capsule())
+    }
+    .buttonStyle(.plain)
+  }
+
+  /// "23 min left" until `endMinute` today; "Window over" once past it.
+  static func timeLeft(until endMinute: Int, now: Date) -> String {
+    let parts = Calendar.current.dateComponents([.hour, .minute], from: now)
+    let left = endMinute - ((parts.hour ?? 0) * 60 + (parts.minute ?? 0))
+    if left <= 0 { return "Window over" }
+    return left < 60 ? "\(left) min left" : "\(left / 60) h \(left % 60) min left"
   }
 
   @ViewBuilder private func agentCard(_ item: AgentInbox.Item) -> some View {

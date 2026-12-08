@@ -72,6 +72,33 @@ final class AppSettings: ObservableObject {
   /// Show the action bar automatically after selecting text with the mouse.
   @Published var selectionAutoPopup: Bool { didSet { save(selectionAutoPopup, "selectionAutoPopup") } }
   @Published var clipboardEnabled: Bool { didSet { save(clipboardEnabled, "clipboardEnabled") } }
+  /// Clock-in and clock-out reminder windows, in minutes since local midnight; ends are exclusive.
+  @Published var punchInStart: Int { didSet { save(punchInStart, "punchInStart") } }
+  @Published var punchInEnd: Int { didSet { save(punchInEnd, "punchInEnd") } }
+  @Published var punchOutStart: Int { didSet { save(punchOutStart, "punchOutStart") } }
+  @Published var punchOutEnd: Int { didSet { save(punchOutEnd, "punchOutEnd") } }
+  /// `Calendar` weekday numbers the reminders run on (1 is Sunday).
+  @Published var punchWorkdays: [Int] { didSet { save(punchWorkdays, "punchWorkdays") } }
+  /// The card's title for each shift; empty uses the default.
+  @Published var punchInText: String { didSet { save(punchInText, "punchInText") } }
+  @Published var punchOutText: String { didSet { save(punchOutText, "punchOutText") } }
+  static let defaultPunchInText = "Check in 门口指纹打卡"
+  static let defaultPunchOutText = "Check out 门口指纹打卡"
+
+  func punchText(_ shift: PunchClock.Shift) -> String {
+    let text = (shift == .clockIn ? punchInText : punchOutText).trimmingCharacters(in: .whitespaces)
+    if !text.isEmpty { return text }
+    return shift == .clockIn ? Self.defaultPunchInText : Self.defaultPunchOutText
+  }
+
+  /// PunchClock keys ("2026-12-08|in") the user confirmed; only the last few days are kept.
+  @Published var punchConfirmed: [String] { didSet { save(punchConfirmed, "punchConfirmed") } }
+
+  var punchSchedule: PunchClock.Schedule {
+    PunchClock.Schedule(clockIn: .init(start: punchInStart, end: punchInEnd),
+                        clockOut: .init(start: punchOutStart, end: punchOutEnd),
+                        workdays: Set(punchWorkdays))
+  }
 
   private init() {
     aiProvider = AIProvider(rawValue: defaults.string(forKey: "aiProvider") ?? "") ?? .claude
@@ -113,6 +140,15 @@ final class AppSettings: ObservableObject {
     claudeUsageConnected = defaults.object(forKey: "claudeUsageConnected") as? Bool ?? false
     selectionAutoPopup = defaults.object(forKey: "selectionAutoPopup") as? Bool ?? true
     clipboardEnabled = defaults.object(forKey: "clipboardEnabled") as? Bool ?? true
+    let punch = PunchClock.Schedule.standard
+    punchInStart = defaults.object(forKey: "punchInStart") as? Int ?? punch.clockIn.start
+    punchInEnd = defaults.object(forKey: "punchInEnd") as? Int ?? punch.clockIn.end
+    punchOutStart = defaults.object(forKey: "punchOutStart") as? Int ?? punch.clockOut.start
+    punchOutEnd = defaults.object(forKey: "punchOutEnd") as? Int ?? punch.clockOut.end
+    punchWorkdays = defaults.object(forKey: "punchWorkdays") as? [Int] ?? punch.workdays.sorted()
+    punchConfirmed = defaults.stringArray(forKey: "punchConfirmed") ?? []
+    punchInText = defaults.string(forKey: "punchInText") ?? ""
+    punchOutText = defaults.string(forKey: "punchOutText") ?? ""
   }
 
   private func save(_ value: Any, _ key: String) { defaults.set(value, forKey: key) }
