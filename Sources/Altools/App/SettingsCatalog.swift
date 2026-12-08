@@ -242,6 +242,11 @@ enum SettingsCatalog {
       CapabilitySpec(key: "meetings", title: "Meetings",
                      detail: "A countdown in the ears from one minute before (click it to join); a card drops down with Join, which opens Zoom or Teams directly.",
                      toggle: cap("notch.meetings"), requirement: .calendar),
+      CapabilitySpec(key: "punch", title: "Clock-in reminder",
+                     detail: "On workdays, inside each window a card stays under the notch until you confirm twice; no other card replaces it.",
+                     toggle: cap("notch.punch"),
+                     value: "\(PunchClock.format(minute: settings.punchInStart))–\(PunchClock.format(minute: settings.punchInEnd)) · \(PunchClock.format(minute: settings.punchOutStart))–\(PunchClock.format(minute: settings.punchOutEnd))",
+                     settings: AnyView(PunchClockSettings())),
       CapabilitySpec(key: "home", title: "Home layout",
                      detail: "Pick the cards on the notch's Home tab and their order, and the buttons along the bottom.",
                      value: "\(settings.homeCards.count) cards · \(settings.homeActions.count) buttons",
@@ -279,5 +284,76 @@ enum SettingsCatalog {
 extension Color {
   init(hex: UInt32) {
     self.init(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
+  }
+}
+
+/// Times and workdays for the clock-in / clock-out reminder.
+struct PunchClockSettings: View {
+  @ObservedObject private var settings = AppSettings.shared
+
+  var body: some View {
+    SettingsCard {
+      SettingsRow("Clock in", note: invalidNote(settings.punchInStart, settings.punchInEnd)) {
+        rangeFields(\.punchInStart, \.punchInEnd)
+      }
+      SettingsRow("Clock out", note: invalidNote(settings.punchOutStart, settings.punchOutEnd)) {
+        rangeFields(\.punchOutStart, \.punchOutEnd)
+      }
+      SettingsRow("Clock-in message") {
+        SettingsTextField(text: $settings.punchInText, prompt: AppSettings.defaultPunchInText)
+      }
+      SettingsRow("Clock-out message") {
+        SettingsTextField(text: $settings.punchOutText, prompt: AppSettings.defaultPunchOutText)
+      }
+      SettingsRow("Workdays") { workdayChips }
+    }
+  }
+
+  /// Shown under a range that can never fire, in place, as soon as it is entered.
+  private func invalidNote(_ start: Int, _ end: Int) -> String? {
+    end > start ? nil : "The end must be later than the start; this reminder is off until then."
+  }
+
+  private func rangeFields(_ start: ReferenceWritableKeyPath<AppSettings, Int>, _ end: ReferenceWritableKeyPath<AppSettings, Int>) -> some View {
+    HStack(spacing: 6) {
+      MinuteField(minute: Binding(get: { settings[keyPath: start] }, set: { settings[keyPath: start] = $0 }))
+      Text("–").foregroundStyle(Theme.dim)
+      MinuteField(minute: Binding(get: { settings[keyPath: end] }, set: { settings[keyPath: end] = $0 }))
+    }
+  }
+
+  private var workdayChips: some View {
+    // Monday first; Calendar numbers Sunday as 1.
+    let days = [(2, "Mon"), (3, "Tue"), (4, "Wed"), (5, "Thu"), (6, "Fri"), (7, "Sat"), (1, "Sun")]
+    return HStack(spacing: 4) {
+      ForEach(days, id: \.0) { day, label in
+        let on = settings.punchWorkdays.contains(day)
+        Button {
+          settings.punchWorkdays = on ? settings.punchWorkdays.filter { $0 != day } : (settings.punchWorkdays + [day]).sorted()
+        } label: {
+          Text(label).font(.system(size: 11, weight: .semibold))
+            .frame(width: 34, height: 26)
+            .foregroundStyle(on ? Color.white : Theme.dim)
+            .background(on ? Theme.purple.opacity(0.8) : Theme.card, in: RoundedRectangle(cornerRadius: 7))
+            .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(on ? Color.clear : Theme.cardBorder))
+        }
+        .buttonStyle(.plain)
+      }
+    }
+  }
+}
+
+/// An hour:minute field bound to minutes since midnight.
+private struct MinuteField: View {
+  @Binding var minute: Int
+
+  var body: some View {
+    DatePicker("", selection: Binding(
+      get: { Calendar.current.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: Date()) ?? Date() },
+      set: { let p = Calendar.current.dateComponents([.hour, .minute], from: $0); minute = (p.hour ?? 0) * 60 + (p.minute ?? 0) }
+    ), displayedComponents: .hourAndMinute)
+    .labelsHidden()
+    .datePickerStyle(.stepperField)
+    .fixedSize()
   }
 }
