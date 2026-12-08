@@ -27,7 +27,7 @@ struct NetworkInfo: Equatable {
   static func read() -> NetworkInfo {
     var info = NetworkInfo()
     // The primary interface from the system configuration store.
-    if let store = SCDynamicStoreCreate(nil, "Altools" as CFString, nil, nil),
+    if let store = SCDynamicStoreCreate(nil, "Ledge" as CFString, nil, nil),
        let global = SCDynamicStoreCopyValue(store, "State:/Network/Global/IPv4" as CFString) as? [String: Any] {
       info.interface = global["PrimaryInterface"] as? String ?? ""
       info.router = global["Router"] as? String

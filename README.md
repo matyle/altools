@@ -1,4 +1,4 @@
-# Altools
+# Ledge
 
 **English** · [简体中文](README.zh-CN.md) · [Homepage — try it in the browser](https://matyle.github.io/altools/)
 
@@ -23,7 +23,7 @@ Hover the notch (or press ⌥N) for a panel with now playing, your next meeting 
 | ![Agent card](docs/screenshots/notch-agent-card.png) | |
 
 ### Plugins
-Add your own features with a folder holding `plugin.json` and a script in any language (shell, Python, the JavaScript macOS already has, a compiled binary). Altools runs it and draws what it prints; the [plugin guide](PLUGINS.md) is the whole contract.
+Add your own features with a folder holding `plugin.json` and a script in any language (shell, Python, the JavaScript macOS already has, a compiled binary). Ledge runs it and draws what it prints; the [plugin guide](PLUGINS.md) is the whole contract.
 
 | Where | What a plugin can add |
 |---|---|
@@ -84,8 +84,8 @@ Every module and capability can be switched on or off, and searched.
 
 ## Install
 
-1. Download `Altools.dmg` from the latest [Release](../../releases/latest); every push to `main` publishes one.
-2. Open it and drag **Altools** onto **Applications**, then open Altools from Applications. Builds are not notarised: if macOS says it can't check the app, open **System Settings › Privacy & Security** and click **Open Anyway**.
+1. Download `Ledge.dmg` from the latest [Release](../../releases/latest); every push to `main` publishes one.
+2. Open it and drag **Ledge** onto **Applications**, then open Ledge from Applications. Builds are not notarised: if macOS says it can't check the app, open **System Settings › Privacy & Security** and click **Open Anyway**.
 3. Grant what you use when asked: **Accessibility** (selected text, paste-back, hotkeys, listing menu-bar icons), **Screen Recording** (capture), Calendar and Reminders (notch), Automation (Music and Spotify).
 
 Run it from /Applications: macOS 27 refuses menu-bar items from apps running elsewhere, such as a build folder.
@@ -95,9 +95,9 @@ Requires macOS 14 or later. Hiding menu-bar icons needs macOS 27; it uses a priv
 ## Build
 
 ```sh
-scripts/build-app.sh                  # build/Altools.app (release)
+scripts/build-app.sh                  # build/Ledge.app (release)
 scripts/build-app.sh release install  # also copies it to /Applications
-scripts/build-app.sh release dmg      # also makes build/Altools.dmg
+scripts/build-app.sh release dmg      # also makes build/Ledge.dmg
 swift test                            # core logic tests
 ```
 
@@ -112,7 +112,7 @@ ALTOOLS_RENDER_DIR=/tmp/altools-render "$(swift build -c debug --show-bin-path)/
 
 ## Privacy
 
-- Everything runs on your Mac. Altools has no server, no analytics and no account.
+- Everything runs on your Mac. Ledge has no server, no analytics and no account.
 - AI requests go through the Claude Code or Codex CLI you already have, with its own sign-in.
 - Clipboard history stays local and skips items password managers mark as secret.
 - Notification text is read to show the card and is never stored or sent.

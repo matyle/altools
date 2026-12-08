@@ -1,4 +1,4 @@
-// Altools homepage: a simulated Mac desktop running Altools. Everything here is demo data.
+// Ledge homepage: a simulated Mac desktop running Ledge. Everything here is demo data.
 (() => {
   "use strict";
   const $ = (s, el = document) => el.querySelector(s);
@@ -67,10 +67,10 @@
       qCapture: "Capture", qColor: "Color", qClips: "Clips", qTranslate: "Translate", qAI: "Ask AI",
       u5h: "5 hours", uWeek: "This week", uReset2h: "resets in 2 h", uReset3h: "resets in 3 h", uReset4d: "resets in 4 days", uReset6d: "resets in 6 days", uTokens: "Tokens today",
       hintTitle: "Try the notch", hintBody: "Point at the black island at the top of the screen.",
-      welcomeTitle: "Altools is running", welcomeBody: "This page is a live demo. Hover the notch, press ⌥ Space, select text in Notes, or open Settings and switch modules off.", openSettings: "Open Settings",
-      iconSettings: "Altools Settings", iconNotes: "Notes", iconDownload: "Download",
+      welcomeTitle: "Ledge is running", welcomeBody: "This page is a live demo. Hover the notch, press ⌥ Space, select text in Notes, or open Settings and switch modules off.", openSettings: "Open Settings",
+      iconSettings: "Ledge Settings", iconNotes: "Notes", iconDownload: "Download",
       keysTitle: "Try it here", kLauncher: "Launcher", kClips: "Clipboard", kCapture: "Capture", kHide: "Hidden icons", kNotch: "Notch",
-      notesTitle: "Notes — select some text", annotateTitle: "Annotate", settingsTitle: "Altools Settings",
+      notesTitle: "Notes — select some text", annotateTitle: "Annotate", settingsTitle: "Ledge Settings",
       note1: "The quick brown fox jumps over the lazy dog, then naps in the warm afternoon sun.",
       note2: "Ship small changes often; a release that fixes one thing is easier to trust than one that fixes ten.",
       note3: "Meeting moved to Thursday at 3pm, room 4B. Bring the Q4 numbers.",
@@ -87,7 +87,7 @@
       off: name => `${name} is switched off in Settings`,
       translateTitle: "Translate → 中文", explainTitle: "Explain", rewriteTitle: "Rewrite",
       replaced: "Replaced the selection",
-      cmdCapture: "Capture Area", cmdOCR: "Capture Text (OCR)", cmdClipboard: "Clipboard History", cmdAsk: "Ask AI", cmdSettings: "Altools Settings", cmdNotch: "Open the Notch", cmdHide: "Show Hidden Menu-Bar Icons",
+      cmdCapture: "Capture Area", cmdOCR: "Capture Text (OCR)", cmdClipboard: "Clipboard History", cmdAsk: "Ask AI", cmdSettings: "Ledge Settings", cmdNotch: "Open the Notch", cmdHide: "Show Hidden Menu-Bar Icons",
       agentApproval: "Needs approval", agentQuestion: "Has a question", agentDone: "Finished",
       termAllow: "Yes, run it", termDeny: "No", termAnswered: "Answered. The card is gone from the notch.",
       stOverview: "Overview", stModules: "Modules", stOverviewTag: "Every module can be switched off. Try it: the desktop changes with it.",
@@ -100,10 +100,10 @@
       qCapture: "截图", qColor: "取色", qClips: "剪贴板", qTranslate: "翻译", qAI: "问 AI",
       u5h: "5 小时", uWeek: "本周", uReset2h: "2 小时后重置", uReset3h: "3 小时后重置", uReset4d: "4 天后重置", uReset6d: "6 天后重置", uTokens: "今日 token",
       hintTitle: "试试刘海", hintBody: "把鼠标移到屏幕顶部的黑色小岛上。",
-      welcomeTitle: "Altools 正在运行", welcomeBody: "这个页面是一台可以操作的演示 Mac：悬停刘海、按 ⌥ Space、在笔记里划词，或者打开设置关掉某个模块。", openSettings: "打开设置",
-      iconSettings: "Altools 设置", iconNotes: "笔记", iconDownload: "下载",
+      welcomeTitle: "Ledge 正在运行", welcomeBody: "这个页面是一台可以操作的演示 Mac：悬停刘海、按 ⌥ Space、在笔记里划词，或者打开设置关掉某个模块。", openSettings: "打开设置",
+      iconSettings: "Ledge 设置", iconNotes: "笔记", iconDownload: "下载",
       keysTitle: "在这里试试", kLauncher: "启动器", kClips: "剪贴板", kCapture: "截图", kHide: "隐藏的图标", kNotch: "刘海",
-      notesTitle: "笔记 — 选中一段文字", annotateTitle: "标注", settingsTitle: "Altools 设置",
+      notesTitle: "笔记 — 选中一段文字", annotateTitle: "标注", settingsTitle: "Ledge 设置",
       note1: "敏捷的棕色狐狸跳过了那只懒狗，然后在温暖的午后阳光下打了个盹。",
       note2: "小步快发；只修一件事的版本，比一次修十件的更让人放心。",
       note3: "会议改到周四下午 3 点，4B 会议室。请带上第四季度的数据。",
@@ -120,7 +120,7 @@
       off: name => `${name} 已在设置里关闭`,
       translateTitle: "翻译 → English", explainTitle: "解释", rewriteTitle: "改写",
       replaced: "已替换选中的文字",
-      cmdCapture: "截取区域", cmdOCR: "截图识别文字", cmdClipboard: "剪贴板历史", cmdAsk: "问 AI", cmdSettings: "Altools 设置", cmdNotch: "打开刘海", cmdHide: "显示隐藏的菜单栏图标",
+      cmdCapture: "截取区域", cmdOCR: "截图识别文字", cmdClipboard: "剪贴板历史", cmdAsk: "问 AI", cmdSettings: "Ledge 设置", cmdNotch: "打开刘海", cmdHide: "显示隐藏的菜单栏图标",
       agentApproval: "需要批准", agentQuestion: "有问题要问", agentDone: "已完成",
       termAllow: "可以，运行", termDeny: "不行", termAnswered: "已回答，刘海上的卡片随之消失。",
       stOverview: "总览", stModules: "模块", stOverviewTag: "每个模块都可以关掉。试试看：桌面会跟着变。",

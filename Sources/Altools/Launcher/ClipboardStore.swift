@@ -117,7 +117,7 @@ final class ClipboardStore: ObservableObject {
         try png.write(to: imageDirectory.appendingPathComponent(name))
         insert(Item(kind: .image, value: name, date: Date(), sourceApp: source))
       } catch {
-        NSLog("Altools: could not save clipboard image: \(error)")
+        NSLog("Ledge: could not save clipboard image: \(error)")
       }
     }
   }

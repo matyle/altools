@@ -55,7 +55,7 @@ final class LiveSelfTest {
         return
       }
       for remaining in stride(from: 5, through: 1, by: -1) {
-        Toast.show("Altools self-test starts in \(remaining)s — hands off keyboard and mouse", symbol: "hand.raised.fill", duration: 1.2)
+        Toast.show("Ledge self-test starts in \(remaining)s — hands off keyboard and mouse", symbol: "hand.raised.fill", duration: 1.2)
         await wait(1)
       }
       let mouse = NSEvent.mouseLocation
@@ -179,13 +179,13 @@ final class LiveSelfTest {
 
   /// Another app's banner shows in the notch; a volume change shows the volume bar.
   private func cardsFlow() async {
-    await runProcess("/usr/bin/osascript", ["-e", "display notification \"Lunch is ready\" with title \"Altools card test\""])
+    await runProcess("/usr/bin/osascript", ["-e", "display notification \"Lunch is ready\" with title \"Ledge card test\""])
     var shown: NotificationWatcher.Banner?
     for _ in 0..<10 {
       await wait(0.5)
       if case .notification(let banner) = notch.model.card { shown = banner; break }
     }
-    check("app notification drops down from the notch", shown?.title == "Altools card test",
+    check("app notification drops down from the notch", shown?.title == "Ledge card test",
           shown.map { "\($0.appName): \($0.title) — \($0.body)" } ?? "no card")
     await shot(notch.window, "10-notch-notification")
     notch.dismissCard()
@@ -218,10 +218,10 @@ final class LiveSelfTest {
     check("punch card is up", notch.model.card == .punch(shift), "card=\(String(describing: notch.model.card).prefix(60))")
     await shot(notch.window, "20-punch-card")
 
-    await runProcess("/usr/bin/osascript", ["-e", "display notification \"Lunch is ready\" with title \"Altools punch test\""])
+    await runProcess("/usr/bin/osascript", ["-e", "display notification \"Lunch is ready\" with title \"Ledge punch test\""])
     await wait(3)
     check("a notification does not replace the punch card", notch.model.card == .punch(shift))
-    check("the notification still lands in the inbox", notch.model.inbox.first?.title == "Altools punch test",
+    check("the notification still lands in the inbox", notch.model.inbox.first?.title == "Ledge punch test",
           notch.model.inbox.first?.title ?? "inbox empty")
 
     check("the card is on every display", notch.punchMirrorCount == NSScreen.screens.count - 1,
@@ -278,7 +278,7 @@ final class LiveSelfTest {
   }
 
   private func selectionFlow() async {
-    let original = "Altools live test: the quick brown fox naps in the sun."
+    let original = "Ledge live test: the quick brown fox naps in the sun."
     let file = out.appendingPathComponent("sample.txt")
     try? original.write(to: file, atomically: true, encoding: .utf8)
     guard let textEdit = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.TextEdit") else {

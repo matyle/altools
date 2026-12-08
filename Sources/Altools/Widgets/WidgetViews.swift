@@ -413,7 +413,7 @@ struct NetworkWidgetPanel: View {
           Sparkline(values: stats.downloadHistory, maxValue: max(stats.downloadHistory.max() ?? 1, stats.uploadHistory.max() ?? 1), tint: Color(hex: 0x0EA5E9))
           Sparkline(values: stats.uploadHistory, maxValue: max(stats.downloadHistory.max() ?? 1, stats.uploadHistory.max() ?? 1), tint: Color(hex: 0xF97316))
         }
-        InfoRow(label: "Since Altools started", value: "↓ \(SystemStats.bytes(Double(stats.downloadedTotal)))  ↑ \(SystemStats.bytes(Double(stats.uploadedTotal)))")
+        InfoRow(label: "Since Ledge started", value: "↓ \(SystemStats.bytes(Double(stats.downloadedTotal)))  ↑ \(SystemStats.bytes(Double(stats.uploadedTotal)))")
       }
       WidgetCard {
         InfoRow(label: info.isWiFi ? "Wi-Fi" : "Interface", value: info.isWiFi ? (info.ssid ?? "Name hidden by macOS") : (info.interface.isEmpty ? "—" : info.interface))

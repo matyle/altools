@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Altools — a notch island, launcher and AI toolkit for your Mac menu bar</title>
-  <meta name="description" content="Altools is a free, open-source macOS menu-bar app: a notch island with music, meetings, markets and AI agent alerts, plugins you can write in any language, a launcher with clipboard history and AI, actions on selected text, screenshots with OCR, widgets and a menu-bar icon hider.">
-  <meta property="og:title" content="Altools for macOS">
+  <title>Ledge — a notch island, launcher and AI toolkit for your Mac menu bar</title>
+  <meta name="description" content="Ledge is a free, open-source macOS menu-bar app: a notch island with music, meetings, markets and AI agent alerts, plugins you can write in any language, a launcher with clipboard history and AI, actions on selected text, screenshots with OCR, widgets and a menu-bar icon hider.">
+  <meta property="og:title" content="Ledge for macOS">
   <meta property="og:description" content="A notch island, launcher, clipboard, AI and menu-bar tools in one native Mac app. Free and open source.">
   <meta property="og:image" content="assets/notch-home.png">
   <link rel="icon" type="image/png" href="assets/icon.png">
@@ -15,7 +15,7 @@
 <body>
   <!-- Read by search engines and screen readers; the desktop below is the visual version. -->
   <section class="sr-only" id="about">
-    <h1>Altools — a notch island, launcher and AI toolkit for your Mac menu bar</h1>
+    <h1>Ledge — a notch island, launcher and AI toolkit for your Mac menu bar</h1>
     <p>A free, open-source, native macOS app. Everything runs locally; AI goes through the Claude Code or Codex CLI you already use.</p>
     <h2>Features</h2>
     <ul>
@@ -31,7 +31,7 @@
       <li>Menu-bar widgets: CPU, battery, calendar, network speed.</li>
       <li>Hide menu-bar icons on macOS 27: Shown, Hidden or Always hidden, revealed with one click or ⌥B.</li>
     </ul>
-    <p><a href="https://github.com/matyle/altools/releases/latest">Download Altools</a> · <a href="https://github.com/matyle/altools">Source on GitHub</a></p>
+    <p><a href="https://github.com/matyle/altools/releases/latest">Download Ledge</a> · <a href="https://github.com/matyle/altools">Source on GitHub</a></p>
   </section>
 
   <div id="desktop" aria-hidden="true">
@@ -41,7 +41,7 @@
     <header id="menubar">
       <div class="mb-left">
         <span class="mb-logo" data-icon="grid"></span>
-        <span class="mb-app">Altools</span>
+        <span class="mb-app">Ledge</span>
         <span class="mb-item" data-i18n="menuFile">File</span>
         <span class="mb-item" data-i18n="menuEdit">Edit</span>
         <span class="mb-item" data-i18n="menuView">View</span>
@@ -132,13 +132,13 @@
     <!-- Welcome notification -->
     <div id="welcome" class="notice">
       <img class="app-icon" src="assets/icon.png" alt="">
-      <div><b data-i18n="welcomeTitle">Altools is running</b><span data-i18n="welcomeBody">This page is a live demo. Hover the notch, press ⌥ Space, select text in Notes, or open Settings and switch modules off.</span></div>
+      <div><b data-i18n="welcomeTitle">Ledge is running</b><span data-i18n="welcomeBody">This page is a live demo. Hover the notch, press ⌥ Space, select text in Notes, or open Settings and switch modules off.</span></div>
       <button id="welcome-open" data-i18n="openSettings">Open Settings</button>
     </div>
 
     <!-- Desktop icons -->
     <div id="desk-icons">
-      <button class="desk-icon" data-open="settings"><img class="tile img" src="assets/icon.png" alt=""><em data-i18n="iconSettings">Altools Settings</em></button>
+      <button class="desk-icon" data-open="settings"><img class="tile img" src="assets/icon.png" alt=""><em data-i18n="iconSettings">Ledge Settings</em></button>
       <button class="desk-icon" data-open="notes"><span class="tile t-yellow-bg" data-icon="note"></span><em data-i18n="iconNotes">Notes</em></button>
       <a class="desk-icon" href="https://github.com/matyle/altools/releases/latest"><span class="tile t-green-bg" data-icon="download"></span><em data-i18n="iconDownload">Download</em></a>
       <a class="desk-icon" href="https://github.com/matyle/altools"><span class="tile t-dark-bg" data-icon="github"></span><em>GitHub</em></a>
@@ -171,11 +171,11 @@
 
     <div class="window" id="win-annotate" data-win="annotate" hidden style="left:220px;top:110px;width:720px">
       <div class="titlebar"><div class="lights"><i class="close"></i><i></i><i></i></div><span data-i18n="annotateTitle">Annotate</span></div>
-      <img src="assets/capture-annotate.png" alt="Annotating a screenshot in Altools" class="shot">
+      <img src="assets/capture-annotate.png" alt="Annotating a screenshot in Ledge" class="shot">
     </div>
 
     <div class="window settings" id="win-settings" data-win="settings" hidden style="left:200px;top:70px;width:860px;height:560px">
-      <div class="titlebar"><div class="lights"><i class="close"></i><i></i><i></i></div><span data-i18n="settingsTitle">Altools Settings</span></div>
+      <div class="titlebar"><div class="lights"><i class="close"></i><i></i><i></i></div><span data-i18n="settingsTitle">Ledge Settings</span></div>
       <div class="settings-body">
         <aside class="st-side" id="st-side"></aside>
         <main class="st-main" id="st-main"></main>
@@ -187,7 +187,7 @@
       <div class="ln-box">
         <div class="ln-input"><span data-icon="search"></span><input id="ln-q" autocomplete="off" spellcheck="false"><kbd id="ln-mode"></kbd></div>
         <div class="ln-list" id="ln-list"></div>
-        <div class="ln-foot"><span><span data-icon="grid"></span> Altools</span><span id="ln-foot-hint"></span></div>
+        <div class="ln-foot"><span><span data-icon="grid"></span> Ledge</span><span id="ln-foot-hint"></span></div>
       </div>
     </div>
 
@@ -207,7 +207,7 @@
 
     <!-- Dock -->
     <nav id="dock">
-      <button data-open="settings" title="Altools Settings"><img class="tile img" src="assets/icon.png" alt=""></button>
+      <button data-open="settings" title="Ledge Settings"><img class="tile img" src="assets/icon.png" alt=""></button>
       <button data-open="launcher" title="Launcher (⌥ Space)"><span class="tile t-purple-bg" data-icon="search"></span></button>
       <button data-open="notes" title="Notes"><span class="tile t-yellow-bg" data-icon="note"></span></button>
       <i class="sep"></i>
@@ -219,8 +219,8 @@
   <!-- Narrow screens get a plain page instead of the desktop. -->
   <main id="mobile">
     <div class="m-hero">
-      <img class="m-logo" src="assets/icon.png" alt="Altools icon">
-      <h1>Altools</h1>
+      <img class="m-logo" src="assets/icon.png" alt="Ledge icon">
+      <h1>Ledge</h1>
       <p data-i18n="mTagline">A notch island, launcher, clipboard, AI and menu-bar tools in one native Mac app.</p>
       <a class="m-btn" href="https://github.com/matyle/altools/releases/latest" data-i18n="mDownload">Download for macOS</a>
       <a class="m-link" href="https://github.com/matyle/altools">GitHub</a>

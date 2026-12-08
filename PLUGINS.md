@@ -1,11 +1,11 @@
-# Altools plugins
+# Ledge plugins
 
 **English** · [简体中文](PLUGINS.zh-CN.md)
 
-A plugin extends Altools anywhere: in the notch (text beside it, a widget on Home, its own tab, alert
+A plugin extends Ledge anywhere: in the notch (text beside it, a widget on Home, its own tab, alert
 cards), in the menu bar, in the launcher (commands with hotkeys, and search), and on selected text.
 It can also have no UI at all and only pop alerts when something happens. A plugin is a folder with a
-`plugin.json` and a program in any language. Altools runs the program on a schedule; the program
+`plugin.json` and a program in any language. Ledge runs the program on a schedule; the program
 prints JSON saying what to show. That is the whole API.
 
 You can write one by hand, ask Claude Code or any other coding agent to write it from this page, or
@@ -65,7 +65,7 @@ them on in Settings only if you trust them. Changes to the folder are picked up 
 
 ## How a run works
 
-Altools starts the program with the plugin folder as its working directory. Its environment has the
+Ledge starts the program with the plugin folder as its working directory. Its environment has the
 user's PATH (including Homebrew) and proxy, plus:
 
 | Variable | Value |
@@ -132,7 +132,7 @@ An **action** is one of:
 
 ## Views: your own layout
 
-Like a widget, a plugin can lay out its own UI. Put a node tree in `home.view` or `tab.view`; Altools
+Like a widget, a plugin can lay out its own UI. Put a node tree in `home.view` or `tab.view`; Ledge
 draws it natively in the notch's style. Any node can carry an `action`, which makes it clickable.
 
 ```json
@@ -193,7 +193,7 @@ no notch slots: see [`examples/plugins/text-tools`](examples/plugins/text-tools)
 
 ## Stream plugins
 
-For plugins that react to events rather than a schedule, set `"mode": "stream"`. Altools starts the
+For plugins that react to events rather than a schedule, set `"mode": "stream"`. Ledge starts the
 program once and keeps it running:
 
 - **Each line it prints** on stdout is an output object, applied straight away. Parts a line leaves
@@ -249,7 +249,7 @@ Battery plugin ([`Resources/BuiltinPlugins/battery`](Resources/BuiltinPlugins/ba
 
 Give your agent this page and a sentence, for example:
 
-> Using PLUGINS.md, write an Altools plugin in `~/Library/Application Support/Altools/Plugins/hn/`
+> Using PLUGINS.md, write a Ledge plugin in `~/Library/Application Support/Altools/Plugins/hn/`
 > that shows the top 5 Hacker News stories in the Plugins tab and the top score in the ears.
 > Run it once with `ALTOOLS_EVENT=refresh` and check it prints valid JSON.
 
@@ -258,8 +258,8 @@ Then switch it on in Settings › Plugins.
 ## Share and publish
 
 **A file.** Settings › Plugins › **Export…** saves a plugin as `<id>.altoolsplugin` (the
-folder, zipped). Anyone with Altools double-clicks it, drags it onto Altools, or uses **Import…**;
-Altools shows the name, author and where it appears, and installs only after they confirm.
+folder, zipped). Anyone with Ledge double-clicks it, drags it onto Ledge, or uses **Import…**;
+Ledge shows the name, author and where it appears, and installs only after they confirm.
 
 **A link.** Put the plugin in a GitHub repository, then share:
 

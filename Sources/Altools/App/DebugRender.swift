@@ -160,14 +160,14 @@ enum DebugRender {
     LauncherCommand(title: "Capture Area", keywords: "screenshot snap", symbol: "camera.viewfinder", tint: .blue) {},
     LauncherCommand(title: "Capture Text (OCR)", keywords: "screenshot recognize", symbol: "text.viewfinder", tint: .indigo) {},
     LauncherCommand(title: "Capture and Pin", keywords: "screenshot float", symbol: "pin.fill", tint: .red) {},
-    LauncherCommand(title: "Altools Settings", keywords: "preferences", symbol: "gearshape.fill", tint: .gray) {},
+    LauncherCommand(title: "Ledge Settings", keywords: "preferences", symbol: "gearshape.fill", tint: .gray) {},
   ]
 
   private static func demoClips() -> [ClipboardStore.Item] {
     let now = Date()
     return [
       .init(kind: .text, value: "https://developer.apple.com/documentation/screencapturekit", date: now.addingTimeInterval(-40), sourceApp: "Safari"),
-      .init(kind: .text, value: "func greet(name: String) -> String {\n  \"Hello, \\(name)!\"\n}\n\nprint(greet(name: \"Altools\"))", date: now.addingTimeInterval(-300), sourceApp: "Xcode"),
+      .init(kind: .text, value: "func greet(name: String) -> String {\n  \"Hello, \\(name)!\"\n}\n\nprint(greet(name: \"Ledge\"))", date: now.addingTimeInterval(-300), sourceApp: "Xcode"),
       .init(kind: .text, value: "Meeting moved to Thursday 3pm — room 4B. Bring the Q4 numbers.", date: now.addingTimeInterval(-3600), sourceApp: "Slack"),
       .init(kind: .text, value: "terminal-notifier -title Build -message Done", date: now.addingTimeInterval(-7200), sourceApp: "Terminal"),
       .init(kind: .text, value: "{\"status\":\"ok\",\"items\":[1,2,3]}", date: now.addingTimeInterval(-86_400), sourceApp: "Postman"),

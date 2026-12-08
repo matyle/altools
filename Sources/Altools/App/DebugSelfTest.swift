@@ -38,7 +38,7 @@ enum DebugSelfTest {
   }
 
   private static func run() async {
-    print("Altools self-test\n")
+    print("Ledge self-test\n")
     hotkeys()
     await launcher()
     await clipboard()

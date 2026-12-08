@@ -1,5 +1,5 @@
-# dmgbuild settings for build/Altools.dmg. Called by scripts/build-app.sh with
-# -D app=<path to Altools.app> -D background=<path to the background PNG>.
+# dmgbuild settings for build/Ledge.dmg. Called by scripts/build-app.sh with
+# -D app=<path to Ledge.app> -D background=<path to the background PNG>.
 import os
 
 app = defines["app"]  # noqa: F821 (dmgbuild provides `defines`)

@@ -193,8 +193,8 @@ enum SettingsCatalog {
         ]),
       ModuleSpec(
         id: "plugins", name: "Plugins", symbol: "puzzlepiece.extension.fill", tint: Theme.accent,
-        tagline: "Extend Altools with scripts in any language: the notch, the menu bar, the launcher, selected text and hotkeys",
-        flow: "A folder with plugin.json and a script → it prints JSON → Altools shows it where the plugin asks",
+        tagline: "Extend Ledge with scripts in any language: the notch, the menu bar, the launcher, selected text and hotkeys",
+        flow: "A folder with plugin.json and a script → it prints JSON → Ledge shows it where the plugin asks",
         enabled: bind(\.pluginsEnabled),
         capabilities: [
           CapabilitySpec(key: "installed", title: "Plugins",

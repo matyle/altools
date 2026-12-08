@@ -2,7 +2,7 @@
   "id": "battery",
   "name": "Battery",
   "version": "1.0.0",
-  "author": "Altools",
+  "author": "Ledge",
   "description": "Battery levels of AirPods, keyboards, mice and other accessories, with an alert when one runs low. Reads what macOS already knows; nothing leaves the Mac.",
   "api": 1,
   "icon": "battery.75percent",

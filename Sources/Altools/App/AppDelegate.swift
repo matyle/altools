@@ -176,11 +176,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         p.arguments = ["displaysleepnow"]
         try? p.run()
       },
-      LauncherCommand(title: "Altools Settings", keywords: "preferences config", symbol: "gearshape.fill", tint: .gray) { [weak self] in
+      LauncherCommand(title: "Ledge Settings", keywords: "preferences config", symbol: "gearshape.fill", tint: .gray) { [weak self] in
         hide()
         self?.showSettings()
       },
-      LauncherCommand(title: "Quit Altools", keywords: "exit", symbol: "power", tint: .gray) { NSApp.terminate(nil) },
+      LauncherCommand(title: "Quit Ledge", keywords: "exit", symbol: "power", tint: .gray) { NSApp.terminate(nil) },
     ] + pluginLauncherCommands(hide: { hide() })
   }
 
@@ -276,7 +276,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       let hosting = NSHostingController(rootView: SettingsRoot(actions: actions))
       hosting.sizingOptions = []
       let window = NSWindow(contentViewController: hosting)
-      window.title = "Altools"
+      window.title = "Ledge"
       window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
       window.titlebarAppearsTransparent = true
       window.titleVisibility = .hidden

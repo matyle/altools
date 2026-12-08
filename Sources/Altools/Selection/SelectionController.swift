@@ -80,7 +80,7 @@ final class SelectionController {
   func triggerFromHotkey() {
     guard Permissions.accessibilityGranted else {
       Permissions.requestAccessibility()
-      Toast.show("Allow Altools under Accessibility to use text actions", symbol: "hand.raised.fill", duration: 3)
+      Toast.show("Allow Ledge under Accessibility to use text actions", symbol: "hand.raised.fill", duration: 3)
       return
     }
     if let text = SelectionReader.readViaAccessibility() {

@@ -1,4 +1,4 @@
-# Altools
+# Ledge
 
 [English](README.md) · **简体中文** · [主页：在浏览器里试用](https://matyle.github.io/altools/)
 
@@ -23,7 +23,7 @@
 | ![Agent 卡片](docs/screenshots/notch-agent-card.png) | |
 
 ### 插件
-用一个文件夹加功能：里面放 `plugin.json` 和任意语言的脚本（shell、Python、macOS 自带的 JavaScript、编译好的程序都行）。Altools 运行它、把它输出的内容画出来；完整约定见 [插件指南](PLUGINS.zh-CN.md)。
+用一个文件夹加功能：里面放 `plugin.json` 和任意语言的脚本（shell、Python、macOS 自带的 JavaScript、编译好的程序都行）。Ledge 运行它、把它输出的内容画出来；完整约定见 [插件指南](PLUGINS.zh-CN.md)。
 
 | 位置 | 插件可以加什么 |
 |---|---|
@@ -84,8 +84,8 @@
 
 ## 安装
 
-1. 从最新的 [Release](../../releases/latest) 下载 `Altools.dmg`；每次推送到 `main` 都会自动发布一个。
-2. 打开后把 **Altools** 拖到 **应用程序（Applications）**，再从应用程序里打开它。安装包没有经过公证：如果 macOS 提示无法验证，打开 **系统设置 › 隐私与安全性**，点 **仍要打开**。
+1. 从最新的 [Release](../../releases/latest) 下载 `Ledge.dmg`；每次推送到 `main` 都会自动发布一个。
+2. 打开后把 **Ledge** 拖到 **应用程序（Applications）**，再从应用程序里打开它。安装包没有经过公证：如果 macOS 提示无法验证，打开 **系统设置 › 隐私与安全性**，点 **仍要打开**。
 3. 按需授予权限：**辅助功能**（划词、粘贴回去、快捷键、读取菜单栏图标）、**屏幕录制**（截图）、日历和提醒事项（刘海）、自动化（Music 和 Spotify）。
 
 请从 /Applications 运行：macOS 27 会拒绝从其他位置（比如构建目录）运行的 app 的菜单栏图标。
@@ -95,9 +95,9 @@
 ## 构建
 
 ```sh
-scripts/build-app.sh                  # 生成 build/Altools.app（release）
+scripts/build-app.sh                  # 生成 build/Ledge.app（release）
 scripts/build-app.sh release install  # 同时复制到 /Applications
-scripts/build-app.sh release dmg      # 同时生成 build/Altools.dmg
+scripts/build-app.sh release dmg      # 同时生成 build/Ledge.dmg
 swift test                            # 核心逻辑测试
 ```
 
@@ -112,7 +112,7 @@ ALTOOLS_RENDER_DIR=/tmp/altools-render "$(swift build -c debug --show-bin-path)/
 
 ## 隐私
 
-- 一切都在你的 Mac 上运行。Altools 没有服务器、没有统计、不需要账号。
+- 一切都在你的 Mac 上运行。Ledge 没有服务器、没有统计、不需要账号。
 - AI 请求走你本机已有的 Claude Code 或 Codex CLI，用它们自己的登录。
 - 剪贴板历史只存在本地，并跳过密码管理器标记为机密的内容。
 - 通知的文字只用来显示卡片，不会保存或发送。

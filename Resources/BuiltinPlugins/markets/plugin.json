@@ -2,7 +2,7 @@
   "id": "markets",
   "name": "Markets",
   "version": "1.0.0",
-  "author": "Altools",
+  "author": "Ledge",
   "description": "Crypto, US and Hong Kong stock prices: beside the notch, a Home widget, its own tab and optionally the menu bar; type “mk <name>” in the launcher to look any symbol up. Crypto from Binance (through your proxy), stocks from Tencent's public quotes.",
   "api": 1,
   "icon": "chart.line.uptrend.xyaxis",

@@ -131,7 +131,7 @@ final class AgentInbox: ObservableObject {
       try process.run()
       stream = process
     } catch {
-      NSLog("Altools: tuios subscribe failed: \(error)")
+      NSLog("Ledge: tuios subscribe failed: \(error)")
     }
   }
 
