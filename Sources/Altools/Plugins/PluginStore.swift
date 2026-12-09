@@ -26,7 +26,7 @@ final class PluginStore: ObservableObject {
     #if DEBUG
     if let override = ProcessInfo.processInfo.environment["ALTOOLS_REGISTRY_URL"], let url = URL(string: override) { return url }
     #endif
-    return URL(string: "https://raw.githubusercontent.com/matyle/altools/main/plugins/registry.json")!
+    return URL(string: "https://raw.githubusercontent.com/matyle/ledge/main/plugins/registry.json")!
   }
 
   private struct Registry: Decodable {

@@ -37,7 +37,7 @@ enum DebugPluginShareTest {
     print("PACKAGE exported=\(fm.fileExists(atPath: package.path)) reinstalled=\(fm.fileExists(atPath: hello.appendingPathComponent("run.sh").path)) enabled=\(host.plugins.first { $0.id == "hello" }?.enabled ?? false)")
 
     // 3. Install from GitHub (this branch).
-    PluginPackage.install(repo: "matyle/altools", path: "examples/plugins/text-tools", ref: ref)
+    PluginPackage.install(repo: "matyle/ledge", path: "examples/plugins/text-tools", ref: ref)
 
     // 4. Store.
     let store = PluginStore()

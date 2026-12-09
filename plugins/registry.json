@@ -1,6 +1,6 @@
 {
   "version": 1,
   "plugins": [
-    { "repo": "matyle/altools", "path": "examples/plugins/hello" }
+    { "repo": "matyle/ledge", "path": "examples/plugins/hello" }
   ]
 }

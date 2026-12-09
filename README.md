@@ -1,6 +1,6 @@
 # Ledge
 
-**English** · [简体中文](README.zh-CN.md) · [Homepage — try it in the browser](https://matyle.github.io/altools/)
+**English** · [简体中文](README.zh-CN.md) · [Homepage — try it in the browser](https://matyle.github.io/ledge/)
 
 A native macOS menu-bar toolkit: a launcher with clipboard history and AI, actions on selected text, screenshots with annotation and OCR, a notch island with live activity, menu-bar widgets, a menu-bar icon hider, and plugins you can write in any language. Written in Swift and SwiftUI, no Electron, no account.
 

@@ -19,7 +19,7 @@ cat <<JSON
   "tab": { "title": "$title", "sections": [
     { "title": "Actions", "rows": [
       { "title": "$greeting", "subtitle": "run: runs this script again", "symbol": "hand.wave", "action": { "run": "greet" } },
-      { "title": "Open the plugin guide", "subtitle": "open: a URL", "symbol": "book", "action": { "open": "https://github.com/matyle/altools/blob/main/PLUGINS.md" } },
+      { "title": "Open the plugin guide", "subtitle": "open: a URL", "symbol": "book", "action": { "open": "https://github.com/matyle/ledge/blob/main/PLUGINS.md" } },
       { "title": "Copy the time", "subtitle": "copy: text to the clipboard", "symbol": "doc.on.doc", "value": "$now", "action": { "copy": "$now" } }
     ] }
   ] },

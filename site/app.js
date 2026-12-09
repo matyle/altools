@@ -409,7 +409,7 @@
     { n: t("cmdSettings"), c: "t-blue-bg", i: "gear", run: () => { closeLauncher(); openWindow("settings"); } },
   ];
   const CLIPS = [
-    { v: "https://github.com/matyle/altools", i: "link", ago: "1 min" },
+    { v: "https://github.com/matyle/ledge", i: "link", ago: "1 min" },
     { v: "func greet(name: String) -> String { \"Hello, \\(name)!\" }", i: "code", ago: "5 min" },
     { v: "Meeting moved to Thursday 3pm — room 4B.", i: "text", ago: "1 h" },
     { v: "#61AFEF", i: "drop", ago: "2 h" },

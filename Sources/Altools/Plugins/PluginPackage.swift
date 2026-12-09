@@ -107,7 +107,7 @@ enum PluginPackage {
   static func install(repo: String, path: String? = nil, ref: String? = nil) {
     let parts = repo.split(separator: "/")
     guard parts.count == 2, parts.allSatisfy({ !$0.isEmpty && $0.allSatisfy { $0.isLetter || $0.isNumber || "-_.".contains($0) } }) else {
-      alert("That isn't a GitHub repository", "Use owner/name, e.g. matyle/altools.")
+      alert("That isn't a GitHub repository", "Use owner/name, e.g. matyle/ledge.")
       return
     }
     let source = "github.com/\(repo)" + (path.map { "/\($0)" } ?? "")

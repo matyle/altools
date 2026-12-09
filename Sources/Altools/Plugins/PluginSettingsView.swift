@@ -14,7 +14,7 @@ struct PluginSettingsView: View {
         Button("Open Plugins folder") { NSWorkspace.shared.open(PluginHost.folder) }
         Button("Import…") { PluginPackage.importWithPanel() }
         Button("Install examples") { installExamples() }
-        Button("Plugin guide") { NSWorkspace.shared.open(URL(string: "https://github.com/matyle/altools/blob/main/PLUGINS.md")!) }
+        Button("Plugin guide") { NSWorkspace.shared.open(URL(string: "https://github.com/matyle/ledge/blob/main/PLUGINS.md")!) }
         Button("Reload") { host.reload() }
       }
       .buttonStyle(SoftPillButtonStyle())
