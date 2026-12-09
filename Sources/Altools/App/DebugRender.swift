@@ -96,6 +96,17 @@ enum DebugRender {
       ("11i-notch-card-punch", CGSize(width: 680, height: 140), notch(nil) { $0.punch.loadDemo(.clockIn); $0.card = .punch(.clockIn) }),
       ("11j-notch-card-punch-confirm", CGSize(width: 680, height: 140), notch(nil) { $0.punch.loadDemo(.clockOut, secondStep: true); $0.card = .punch(.clockOut) }),
       ("11d-notch-collapsed-caps", CGSize(width: 680, height: 80), notch(nil) { $0.loadDemoFlash(.input(symbol: "capslock.fill", label: "Caps Lock")) }),
+      ("25-settings-punch-history", CGSize(width: 800, height: 330), {
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: Date())
+        func at(_ daysAgo: Int, _ h: Int, _ m: Int) -> Date { cal.date(byAdding: .minute, value: h * 60 + m, to: cal.date(byAdding: .day, value: -daysAgo, to: today)!)! }
+        let records: [PunchClock.Record] = [
+          .init(shift: .clockIn, at: at(3, 9, 8)), .init(shift: .clockOut, at: at(3, 18, 41)),
+          .init(shift: .clockIn, at: at(2, 9, 27)), .init(shift: .clockOut, at: at(2, 19, 12)),
+          .init(shift: .clockIn, at: at(1, 9, 3)), .init(shift: .clockIn, at: at(0, 9, 14)),
+        ]
+        return AnyView(PunchHistoryCard(records: records).padding(24).frame(width: 800, alignment: .topLeading).background(Theme.background))
+      }),
       ("20-settings-overview", CGSize(width: 1100, height: 720), { AnyView(SettingsRoot(actions: SettingsActions())) }),
       ("21-settings-notch", CGSize(width: 1100, height: 720), { AnyView(SettingsRoot(actions: SettingsActions(), page: .module("notch"))) }),
       ("22-settings-menubar", CGSize(width: 1100, height: 720), { AnyView(SettingsRoot(actions: SettingsActions(), page: .module("menubar"))) }),

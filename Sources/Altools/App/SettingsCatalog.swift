@@ -292,6 +292,13 @@ struct PunchClockSettings: View {
   @ObservedObject private var settings = AppSettings.shared
 
   var body: some View {
+    VStack(alignment: .leading, spacing: 14) {
+      scheduleCard
+      PunchHistoryCard(records: settings.punchLog)
+    }
+  }
+
+  private var scheduleCard: some View {
     SettingsCard {
       SettingsRow("Clock in", note: invalidNote(settings.punchInStart, settings.punchInEnd)) {
         rangeFields(\.punchInStart, \.punchInEnd)
@@ -340,6 +347,64 @@ struct PunchClockSettings: View {
         .buttonStyle(.plain)
       }
     }
+  }
+}
+
+/// When each day's clock-in and clock-out were confirmed, newest day first.
+struct PunchHistoryCard: View {
+  let records: [PunchClock.Record]
+  @State private var showAll = false
+  private static let collapsedDays = 14
+
+  var body: some View {
+    let days = PunchClock.days(records)
+    let shown = showAll ? days : Array(days.prefix(Self.collapsedDays))
+    SettingsCard {
+      SettingsRow("History", note: days.isEmpty ? "Each confirmed clock-in and clock-out is recorded here with its time." : nil) {
+        if days.count > Self.collapsedDays {
+          Button(showAll ? "Show less" : "Show all \(days.count) days") { showAll.toggle() }
+            .buttonStyle(.plain).font(.system(size: 12)).foregroundStyle(Theme.accent)
+        }
+      }
+      ForEach(shown, id: \.day) { day in
+        HStack(spacing: 14) {
+          Text(Self.dayFormat.string(from: day.day))
+            .font(.system(size: 13))
+          Spacer(minLength: 16)
+          time("In", day.clockIn)
+          time("Out", day.clockOut)
+          Text(day.worked.map(Self.duration) ?? "—")
+            .font(.system(size: 13).monospacedDigit()).foregroundStyle(Theme.dim)
+            .frame(width: 62, alignment: .trailing)
+        }
+        .padding(.vertical, 10)
+      }
+    }
+  }
+
+  private func time(_ label: String, _ date: Date?) -> some View {
+    HStack(spacing: 5) {
+      Text(label).font(.system(size: 11)).foregroundStyle(Theme.dim)
+      Text(date.map(Self.timeFormat.string) ?? "—")
+        .font(.system(size: 13).monospacedDigit())
+    }
+    .frame(width: 78, alignment: .leading)
+  }
+
+  private static let dayFormat = fixedFormat("MM-dd EEE")
+  private static let timeFormat = fixedFormat("HH:mm")
+
+  private static func fixedFormat(_ pattern: String) -> DateFormatter {
+    let f = DateFormatter()
+    f.locale = Locale(identifier: "en_US_POSIX")
+    f.dateFormat = pattern
+    return f
+  }
+
+  /// "9h 30m".
+  private static func duration(_ seconds: TimeInterval) -> String {
+    let minutes = Int(seconds / 60)
+    return "\(minutes / 60)h \(String(format: "%02d", minutes % 60))m"
   }
 }
 

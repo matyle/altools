@@ -209,11 +209,18 @@ final class LiveSelfTest {
     await volumeTask.value
   }
 
-  /// Needs a clock-in or clock-out window covering now; it confirms that shift for today.
+  /// Needs a clock-in or clock-out window covering now. The test's confirmation is taken back out
+  /// of the history and the day's confirmations afterwards, so the real reminder comes back.
   private func punchFlow() async {
     guard let shift = notch.model.punch.due else {
       report.append("SKIP  punch: no unconfirmed window covers now")
       return
+    }
+    let settings = AppSettings.shared
+    let confirmedBefore = settings.punchConfirmed, logBefore = settings.punchLog
+    defer {
+      settings.punchConfirmed = confirmedBefore
+      settings.punchLog = logBefore
     }
     check("punch card is up", notch.model.card == .punch(shift), "card=\(String(describing: notch.model.card).prefix(60))")
     await shot(notch.window, "20-punch-card")
@@ -243,7 +250,11 @@ final class LiveSelfTest {
     let key = PunchClock.key(shift, on: Date())
     check("second click clears the reminder", notch.model.punch.due == nil && notch.model.card == nil,
           "card=\(String(describing: notch.model.card).prefix(60))")
-    check("today's shift is remembered", AppSettings.shared.punchConfirmed.contains(key), key)
+    check("today's shift is remembered", settings.punchConfirmed.contains(key), key)
+    let recorded = settings.punchLog.last
+    check("the confirmation is recorded with its time",
+          settings.punchLog.count == logBefore.count + 1 && recorded?.shift == shift && abs(recorded?.at.timeIntervalSinceNow ?? .infinity) < 10,
+          "\(settings.punchLog.count - logBefore.count) new, last=\(String(describing: recorded))")
     check("the other displays' cards are gone", notch.punchMirrorCount == 0)
   }
 

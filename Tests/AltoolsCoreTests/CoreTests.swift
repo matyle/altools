@@ -198,4 +198,37 @@ import Testing
     #expect(PunchClock.format(minute: 580) == "09:40")
     #expect(PunchClock.format(minute: 1200) == "20:00")
   }
+
+  @Test func historyGroupsByLocalDayNewestFirst() {
+    let records = [
+      PunchClock.Record(shift: .clockIn, at: date(8, 9, 12)),
+      PunchClock.Record(shift: .clockOut, at: date(8, 18, 42)),
+      PunchClock.Record(shift: .clockOut, at: date(9, 19, 5)),
+      // Still the 9th in UTC: grouping must use the calendar's time zone.
+      PunchClock.Record(shift: .clockIn, at: date(10, 0, 30)),
+    ]
+    let days = PunchClock.days(records, calendar: calendar)
+    #expect(days.map(\.day) == [10, 9, 8].map { date($0, 0, 0) })
+    #expect(days[0].clockIn == date(10, 0, 30) && days[0].clockOut == nil && days[0].worked == nil)
+    #expect(days[1].clockIn == nil && days[1].clockOut == date(9, 19, 5))
+    #expect(days[2].worked == TimeInterval(9 * 3600 + 30 * 60))
+  }
+
+  @Test func historyKeepsEarliestInAndLatestOut() {
+    let records = [
+      PunchClock.Record(shift: .clockIn, at: date(8, 9, 20)),
+      PunchClock.Record(shift: .clockIn, at: date(8, 9, 5)),
+      PunchClock.Record(shift: .clockOut, at: date(8, 18, 5)),
+      PunchClock.Record(shift: .clockOut, at: date(8, 19, 0)),
+    ]
+    let day = PunchClock.days(records, calendar: calendar)[0]
+    #expect(day.clockIn == date(8, 9, 5))
+    #expect(day.clockOut == date(8, 19, 0))
+  }
+
+  @Test func recordsRoundTripThroughJSON() throws {
+    let records = [PunchClock.Record(shift: .clockOut, at: date(8, 18, 42))]
+    let decoded = try JSONDecoder().decode([PunchClock.Record].self, from: JSONEncoder().encode(records))
+    #expect(decoded == records)
+  }
 }

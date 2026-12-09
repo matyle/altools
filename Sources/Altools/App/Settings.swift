@@ -93,6 +93,9 @@ final class AppSettings: ObservableObject {
 
   /// PunchClock keys ("2026-12-08|in") the user confirmed; only the last few days are kept.
   @Published var punchConfirmed: [String] { didSet { save(punchConfirmed, "punchConfirmed") } }
+  /// Every confirmed shift with its time, oldest first; capped at `punchLogLimit`.
+  @Published var punchLog: [PunchClock.Record] { didSet { save((try? JSONEncoder().encode(punchLog)) ?? Data(), "punchLog") } }
+  static let punchLogLimit = 1000
 
   var punchSchedule: PunchClock.Schedule {
     PunchClock.Schedule(clockIn: .init(start: punchInStart, end: punchInEnd),
@@ -147,6 +150,7 @@ final class AppSettings: ObservableObject {
     punchOutEnd = defaults.object(forKey: "punchOutEnd") as? Int ?? punch.clockOut.end
     punchWorkdays = defaults.object(forKey: "punchWorkdays") as? [Int] ?? punch.workdays.sorted()
     punchConfirmed = defaults.stringArray(forKey: "punchConfirmed") ?? []
+    punchLog = defaults.data(forKey: "punchLog").flatMap { try? JSONDecoder().decode([PunchClock.Record].self, from: $0) } ?? []
     punchInText = defaults.string(forKey: "punchInText") ?? ""
     punchOutText = defaults.string(forKey: "punchOutText") ?? ""
   }
